@@ -142,6 +142,13 @@
 
   <article class="doc">
     <div class="log-item">
+      <div class="log-head"><span class="log-ver">v2.19 · AI 知识库抽离为独立数据文件</span><span class="log-date">2026-12-28</span></div>
+      <ul>
+        <li>AI 问答知识库由 <code>assets/ai.js</code> 内联抽离为 <code>assets/kb.json</code> 数据文件，脚本加载外部数据并保留一份内置兜底；知识库条目、快捷问法、引导语集中管理，便于后续维护。</li>
+        <li>问答匹配规则与覆盖范围不变，仍为纯前端本地规则匹配，不接外部模型、不采集访客信息。</li>
+      </ul>
+    </div>
+    <div class="log-item">
       <div class="log-head"><span class="log-ver">v2.18 · 全站页面统一接入 AI 助手</span><span class="log-date">2026-12-28</span></div>
       <ul>
         <li>首页、村情详情、公园介绍、便民办事、友情链接、信息来源、源码说明、隐私说明与版本日志共 9 个页面统一接入村情 AI 助手；问答逻辑抽取为共享脚本 <code>assets/ai.js</code>，各页复用同一套本地规则问答知识库与快捷问法，避免多份副本漂移。</li>
