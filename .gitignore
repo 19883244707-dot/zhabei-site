@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.bak
+*.bak2
+shot_*.png
+node_modules/

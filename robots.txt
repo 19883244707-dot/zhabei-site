@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://4mmnjq9kfz537.doubao.link/app/app_17mtr7ve56s/sitemap.xml
