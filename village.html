@@ -33,10 +33,10 @@
     --ink:#1f2d3d;
     --ink-soft:#5a6b7b;
     --green:#17364f;
-    --green-2:#4a8a93;
+    --green-2:#356b73;
     --green-soft:#F0E7D2;
-    --river:#4a8a93;
-    --gold:#b8862f;
+    --river:#356b73;
+    --gold:#9a6f22;
     --red:#B8283E;
     --line:#e5e9ef;
     --shadow:0 8px 26px rgba(23,54,79,.12);
@@ -131,7 +131,7 @@
   }
 
   /* ===== Hero 横幅 ===== */
-  .hero-band{position:relative;overflow:hidden;background:linear-gradient(135deg,#10283c 0%,#17364f 45%,#4a8a93 100%);color:#fff}
+  .hero-band{position:relative;overflow:hidden;background:linear-gradient(135deg,#10283c 0%,#17364f 45%,#356b73 100%);color:#fff}
   .hero-band .waves{position:absolute;inset:0;z-index:0;opacity:.16}
   .hero{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:64px 20px 46px}
   .hero .crumb{color:#D8CDB4;font-size:14px;letter-spacing:1px;margin-bottom:20px}
@@ -372,7 +372,7 @@
   .backtop:hover{background:var(--green-2)}
 
   /* 本地 AI 助手 */
-  .ai-fab{position:fixed;right:22px;bottom:84px;z-index:90;width:52px;height:52px;border-radius:50%;border:1px solid rgba(232,201,138,.55);background:linear-gradient(135deg,#4a8a93,#17364f);color:#fff;cursor:pointer;box-shadow:0 8px 22px rgba(23,54,79,.30);display:flex;align-items:center;justify-content:center;transition:transform .25s ease,background .25s ease,box-shadow .25s ease}
+  .ai-fab{position:fixed;right:22px;bottom:84px;z-index:90;width:52px;height:52px;border-radius:50%;border:1px solid rgba(232,201,138,.55);background:linear-gradient(135deg,#356b73,#17364f);color:#fff;cursor:pointer;box-shadow:0 8px 22px rgba(23,54,79,.30);display:flex;align-items:center;justify-content:center;transition:transform .25s ease,background .25s ease,box-shadow .25s ease}
   .ai-fab:hover{background:var(--green-2);transform:scale(1.08)}
   .ai-fab svg{width:27px;height:27px;display:block}
   .ai-fab .fab-badge{position:absolute;top:-2px;right:-2px;width:15px;height:15px;border-radius:50%;background:var(--red);color:#fff;font-size:10px;line-height:15px;text-align:center;border:1.5px solid var(--paper)}
@@ -512,7 +512,7 @@
   body.hi-contrast{--paper:#e9edf2;--card:#ffffff;--ink:#0d1b26;--ink-soft:#2c3e4d;--line:#1f2d3d;--green:#10283c;--green-2:#2C4A5E;--green-soft:#DCD3BE}
   body.hi-contrast .card,body.hi-contrast .col{border-width:1.5px}
 </style>
-<link rel="stylesheet" href="assets/theme-decor.css?v=246">
+<link rel="stylesheet" href="assets/theme-decor.css?v=247">
 </head>
 <body>
 <script src="assets/leaflet.js"></script>
@@ -523,9 +523,9 @@
     <div class="brand">
       <svg viewBox="0 0 120 120" aria-hidden="true">
         <defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#4a8a93"/><stop offset="1" stop-color="#17364f"/>
+          <stop offset="0" stop-color="#356b73"/><stop offset="1" stop-color="#17364f"/>
         </linearGradient></defs>
-        <circle cx="60" cy="60" r="56" fill="url(#g2)" stroke="#b8862f" stroke-width="3"/>
+        <circle cx="60" cy="60" r="56" fill="url(#g2)" stroke="#9a6f22" stroke-width="3"/>
         <g fill="none" stroke="#CBD8D0" stroke-width="3" stroke-linecap="round">
           <path d="M30 40 Q39 34 48 40 T66 40 T84 40 T92 40"/>
           <path d="M26 51 Q35 45 44 51 T62 51 T80 51 T94 51"/>
@@ -725,7 +725,7 @@
             </marker>
           </defs>
           <!-- 河流：五水汇流 -->
-          <g fill="none" stroke="#4a8a93" stroke-width="4" stroke-linecap="round" opacity="0.85">
+          <g fill="none" stroke="#356b73" stroke-width="4" stroke-linecap="round" opacity="0.85">
             <path d="M40,120 C150,110 230,130 320,120"/>
             <path d="M60,180 C160,170 250,185 320,150"/>
             <path d="M20,230 C140,210 240,200 320,170"/>
@@ -736,9 +736,9 @@
           <rect x="330" y="300" width="220" height="70" rx="12" fill="#eef2f6" stroke="#DCD3BE"/>
           <text x="440" y="340" text-anchor="middle" font-family="Noto Sans SC, sans-serif" font-size="15" fill="#4a5a66">新安镇县城（南）</text>
           <!-- 连接方向线 -->
-          <line x1="320" y1="150" x2="400" y2="300" stroke="#b8862f" stroke-width="1.6" stroke-dasharray="6 6"/>
+          <line x1="320" y1="150" x2="400" y2="300" stroke="#9a6f22" stroke-width="1.6" stroke-dasharray="6 6"/>
           <!-- 本村点位：五龙口 · 闸北村 -->
-          <circle cx="320" cy="120" r="13" fill="#B8283E" stroke="#b8862f" stroke-width="3"/>
+          <circle cx="320" cy="120" r="13" fill="#B8283E" stroke="#9a6f22" stroke-width="3"/>
           <circle class="map-pulse" cx="320" cy="120" r="13" fill="none" stroke="#B8283E" stroke-width="2"/>
           <circle cx="320" cy="120" r="4" fill="#f7f5f0"/>
           <text x="320" y="86" text-anchor="middle" font-family="Noto Serif SC, serif" font-size="17" font-weight="700" fill="#17364f">闸北村 · 五龙口</text>
@@ -756,7 +756,7 @@
           <p>本村位于灌南县城以北约 1 公里，五龙口五河交汇片区，武障河闸北侧；南接新安镇县城，地处城郊平原。二郎神文化遗迹公园位于本村境内五龙口核心区。</p>
           <div class="map-legend">
             <div class="row"><span class="dot" style="background:#B8283E"></span> 闸北村 · 五龙口点位</div>
-            <div class="row"><span class="dot" style="background:#4a8a93"></span> 交汇河道</div>
+            <div class="row"><span class="dot" style="background:#356b73"></span> 交汇河道</div>
             <div class="row"><span class="dot" style="background:#eef2f6;border:1px solid #DCD3BE"></span> 新安镇县城方向</div>
           </div>
           <div class="map-coord">参照坐标：119.3254°E，34.1257°N（五龙口片区）</div>

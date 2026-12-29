@@ -12,8 +12,8 @@
 <style>
   :root{
     --ink:#15283A; --ink-soft:#62748a; --ink-faint:#8C9B96;
-    --brand:#17364f; --brand-2:#4a8a93; --brand-soft:#F0E7D2;
-    --gold:#b8862f; --red:#B8283E; --line:#E4DCC8; --paper:#f6f1e7;
+    --brand:#17364f; --brand-2:#356b73; --brand-soft:#F0E7D2;
+    --gold:#9a6f22; --red:#B8283E; --line:#E4DCC8; --paper:#f6f1e7;
     --card:#ffffff; --shadow:0 18px 50px rgba(2,44,78,.28);
   }
   *{margin:0;padding:0;box-sizing:border-box}
@@ -26,7 +26,7 @@
 
   /* 认证页全屏背景 */
   .auth-stage{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:36px 18px 28px;
-    background:linear-gradient(135deg,#10283c 0%,#17364f 46%,#4a8a93 100%);position:relative;overflow:hidden}
+    background:linear-gradient(135deg,#10283c 0%,#17364f 46%,#356b73 100%);position:relative;overflow:hidden}
   .auth-stage::before{content:'';position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.14),transparent 65%);top:-180px;left:-140px}
   .auth-stage::after{content:'';position:absolute;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(200,162,74,.16),transparent 65%);bottom:-160px;right:-120px}
   .stage-top{position:relative;z-index:1;display:flex;justify-content:flex-end;width:100%;max-width:430px;margin-bottom:12px}
@@ -37,7 +37,7 @@
 
   /* 品牌区 */
   .auth-brand{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:22px}
-  .auth-brand .seal{width:58px;height:58px;flex:none;border:2px solid var(--gold);border-radius:18px;display:flex;align-items:center;justify-content:center;color:#fff;font-family:"Noto Serif SC",serif;font-weight:700;font-size:28px;background:linear-gradient(135deg,#4a8a93,#17364f);box-shadow:0 8px 18px rgba(23,54,79,.28)}
+  .auth-brand .seal{width:58px;height:58px;flex:none;border:2px solid var(--gold);border-radius:18px;display:flex;align-items:center;justify-content:center;color:#fff;font-family:"Noto Serif SC",serif;font-weight:700;font-size:28px;background:linear-gradient(135deg,#356b73,#17364f);box-shadow:0 8px 18px rgba(23,54,79,.28)}
   .auth-brand b{font-family:"Noto Serif SC",serif;font-size:22px;color:var(--brand);letter-spacing:4px;margin-top:12px;display:block}
   .auth-brand small{color:var(--ink-soft);font-size:12.5px;letter-spacing:1px;margin-top:2px}
   .auth-title{font-size:21px;font-weight:700;text-align:center;margin:18px 0 4px}
@@ -130,7 +130,7 @@
   @media (max-width:480px){ .auth-card{padding:28px 22px 22px} .auth-stage{padding:24px 14px 20px} }
   @media print{ #progress,.backtop{display:none!important} }
 </style>
-<link rel="stylesheet" href="assets/theme-decor.css?v=246">
+<link rel="stylesheet" href="assets/theme-decor.css?v=247">
 </head>
 <body>
 <div id="progress" aria-hidden="true"></div>
