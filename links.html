@@ -15,17 +15,17 @@
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
 <style>
   :root{
-    --paper:#f5f7fa;
+    --paper:#f6f1e7;
     --card:#ffffff;
     --ink:#1f2d3d;
     --ink-soft:#5a6b7b;
-    --green:#015293;
-    --green-2:#1c91d4;
-    --green-soft:#E6F3FB;
-    --gold:#c8a24a;
-    --red:#CA2444;
+    --green:#17364f;
+    --green-2:#4a8a93;
+    --green-soft:#F0E7D2;
+    --gold:#b8862f;
+    --red:#B8283E;
     --line:#e5e9ef;
-    --shadow:0 8px 26px rgba(1,82,147,.10);
+    --shadow:0 8px 26px rgba(23,54,79,.10);
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -40,15 +40,15 @@
   .brand{display:flex;align-items:center;gap:11px;padding:11px 0;color:#fff}
   .brand .seal{width:38px;height:38px;flex:none;border:2px solid var(--red);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#f6c9d0;font-family:"Noto Serif SC",serif;font-weight:700;font-size:20px;transform:rotate(-4deg)}
   .brand b{font-size:19px;letter-spacing:2px;display:block}
-  .brand small{color:#cfe0f0;font-size:12px;letter-spacing:1px}
+  .brand small{color:#D8CDB4;font-size:12px;letter-spacing:1px}
   .nav-home{color:#eaf3f2;font-size:14px;padding:15px 12px}
   .nav-home:hover{color:#fff}
 
-  .hero-band{position:relative;overflow:hidden;background:linear-gradient(135deg,#003f73 0%,#015293 45%,#1c91d4 100%);color:#fff}
+  .hero-band{position:relative;overflow:hidden;background:linear-gradient(135deg,#10283c 0%,#17364f 45%,#4a8a93 100%);color:#fff}
   .hero{position:relative;max-width:1080px;margin:0 auto;padding:56px 20px 40px}
-  .hero .crumb{color:#cfe0f0;font-size:14px;letter-spacing:1px;margin-bottom:16px}
+  .hero .crumb{color:#D8CDB4;font-size:14px;letter-spacing:1px;margin-bottom:16px}
   .hero h1{font-size:38px;font-weight:900;letter-spacing:6px}
-  .hero p{color:#eaf3fb;max-width:680px;margin-top:14px;font-size:15.5px}
+  .hero p{color:#F2EAD6;max-width:680px;margin-top:14px;font-size:15.5px}
 
   .wrap{max-width:1080px;margin:0 auto;padding:34px 20px 20px}
   .back{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);color:var(--green-2);padding:9px 18px;border-radius:20px;font-size:14px;box-shadow:var(--shadow)}
@@ -67,29 +67,29 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
   .link-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);transition:transform .25s ease,box-shadow .25s ease;position:relative;overflow:hidden;display:block}
   .link-card::before{content:"";position:absolute;top:0;left:50%;width:0;height:3px;background:var(--gold);transition:width .3s;transform:translateX(-50%)}
-  .link-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(1,82,147,.16)}
+  .link-card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(23,54,79,.16)}
   .link-card:hover::before{width:100%}
   .link-card b{font-size:15.5px;color:var(--green);display:block}
   .link-card small{display:block;margin-top:6px;color:var(--ink-soft);font-size:12.5px}
   .link-card.main{background:var(--green);border-color:var(--green)}
   .link-card.main b{color:#fff}
-  .link-card.main small{color:#cfe0f0}
+  .link-card.main small{color:#D8CDB4}
 
   .alert{margin-top:24px;background:var(--green-soft);border-left:3px solid var(--green-2);border-radius:10px;padding:14px 18px;font-size:13.5px;color:var(--ink-soft)}
 
-  footer{background:var(--green);margin-top:50px;padding:30px 20px 40px;text-align:center;color:#cfe0f0;font-size:13px}
+  footer{background:var(--green);margin-top:50px;padding:30px 20px 40px;text-align:center;color:#D8CDB4;font-size:13px}
   footer .fname{color:#fff;margin-top:6px;letter-spacing:1px}
-  footer .support{margin-top:8px;font-size:12px;color:#cfe0f0;letter-spacing:.5px}
-  footer .stats{margin-top:14px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap;font-size:12.5px;color:#cfe0f0}
+  footer .support{margin-top:8px;font-size:12px;color:#D8CDB4;letter-spacing:.5px}
+  footer .stats{margin-top:14px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap;font-size:12.5px;color:#D8CDB4}
   footer .stats b{color:#e8c98a;font-weight:600;min-width:1.5em;display:inline-block}
-  footer .stats .note{width:100%;margin-top:6px;font-size:11.5px;color:#9db8cc}
+  footer .stats .note{width:100%;margin-top:6px;font-size:11.5px;color:#8C9B96}
   footer .flinks{margin-top:12px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap;font-size:13px}
   footer .flinks a{color:#e8c98a}
   footer .site-map{max-width:760px;margin:16px auto 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.18)}
   footer .site-map .sm-title{color:#e8c98a;font-size:13px;letter-spacing:2px;margin-bottom:10px}
   footer .site-map .sm-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;text-align:left}
   footer .site-map .sm-group b{display:block;color:#fff;font-size:12.5px;margin-bottom:6px}
-  footer .site-map .sm-group a{display:block;color:#cfe0f0;font-size:12.5px;padding:3px 0}
+  footer .site-map .sm-group a{display:block;color:#D8CDB4;font-size:12.5px;padding:3px 0}
   footer .site-map .sm-group a:hover{color:#fff}
   footer .site-map .sm-file{display:inline-block;margin-top:12px;font-size:12px;color:#e8c98a}
   footer .flinks a:hover{color:#fff}
@@ -113,9 +113,9 @@
   }
 
   /* ===== 政府门户三段式顶部 ===== */
-  .topbar{background:#003f73;color:#cfe0f0;font-size:12.5px}
+  .topbar{background:#10283c;color:#D8CDB4;font-size:12.5px}
   .topbar .in{max-width:1080px;margin:0 auto;padding:7px 20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-  .topbar a{color:#eaf3fb;text-decoration:none}
+  .topbar a{color:#F2EAD6;text-decoration:none}
   .topbar a:hover{color:#fff}
   .masthead{background:#fff;border-bottom:1px solid var(--line)}
   .masthead .in{max-width:1080px;margin:0 auto;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -130,7 +130,7 @@
   .mainnav .in{max-width:1080px;margin:0 auto;padding:0 20px}
   nav ul{display:flex;gap:2px;list-style:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   nav ul::-webkit-scrollbar{display:none}
-  nav a{display:block;color:#eaf3fb;text-decoration:none;padding:15px 14px;font-size:14.5px;white-space:nowrap}
+  nav a{display:block;color:#F2EAD6;text-decoration:none;padding:15px 14px;font-size:14.5px;white-space:nowrap}
   nav a:hover,nav a.active{color:#fff}
 
   body{overflow-x:hidden;max-width:100%}
@@ -148,15 +148,15 @@
   }
 
   /* AI 助手 */
-  .ai-fab{position:fixed;right:22px;bottom:84px;z-index:90;width:52px;height:52px;border-radius:50%;border:1px solid rgba(232,201,138,.55);background:linear-gradient(135deg,#1c91d4,#015293);color:#fff;cursor:pointer;box-shadow:0 8px 22px rgba(1,82,147,.30);display:flex;align-items:center;justify-content:center}
-  .ai-panel{position:fixed;right:22px;bottom:150px;z-index:90;width:320px;max-width:calc(100vw - 40px);height:440px;max-height:calc(100vh - 180px);background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(1,82,147,.22);display:flex;flex-direction:column;overflow:hidden;opacity:0;pointer-events:none;transform:translateY(14px) scale(.97);transition:opacity .25s ease,transform .25s ease}
+  .ai-fab{position:fixed;right:22px;bottom:84px;z-index:90;width:52px;height:52px;border-radius:50%;border:1px solid rgba(232,201,138,.55);background:linear-gradient(135deg,#4a8a93,#17364f);color:#fff;cursor:pointer;box-shadow:0 8px 22px rgba(23,54,79,.30);display:flex;align-items:center;justify-content:center}
+  .ai-panel{position:fixed;right:22px;bottom:150px;z-index:90;width:320px;max-width:calc(100vw - 40px);height:440px;max-height:calc(100vh - 180px);background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(23,54,79,.22);display:flex;flex-direction:column;overflow:hidden;opacity:0;pointer-events:none;transform:translateY(14px) scale(.97);transition:opacity .25s ease,transform .25s ease}
   .ai-panel.open{opacity:1;pointer-events:auto;transform:none}
   .ai-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--green);color:#fff}
   .ai-head-left{display:flex;align-items:center;gap:10px}
-  .ai-head b{display:block}.ai-head span{font-size:11.5px;color:#cfe0f0}
+  .ai-head b{display:block}.ai-head span{font-size:11.5px;color:#D8CDB4}
   .ai-head-right{display:flex;align-items:center;gap:10px}
   .ai-close{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;line-height:1;padding:0 2px}
-  .ai-clear{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#eaf3fb;border-radius:12px;padding:5px 12px;font-size:12px;cursor:pointer}
+  .ai-clear{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#F2EAD6;border-radius:12px;padding:5px 12px;font-size:12px;cursor:pointer}
   .ai-clear:hover{background:rgba(255,255,255,.22)}
   .ai-msgs{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
   .ai-msg{max-width:88%;padding:9px 13px;border-radius:12px;font-size:13.5px;line-height:1.6}
@@ -179,10 +179,10 @@
     <div class="brand">
       <svg viewBox="0 0 120 120" aria-hidden="true">
         <defs><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#1c91d4"/><stop offset="1" stop-color="#015293"/>
+          <stop offset="0" stop-color="#4a8a93"/><stop offset="1" stop-color="#17364f"/>
         </linearGradient></defs>
-        <circle cx="60" cy="60" r="56" fill="url(#g2)" stroke="#c8a24a" stroke-width="3"/>
-        <g fill="none" stroke="#bcdcf0" stroke-width="3" stroke-linecap="round">
+        <circle cx="60" cy="60" r="56" fill="url(#g2)" stroke="#b8862f" stroke-width="3"/>
+        <g fill="none" stroke="#CBD8D0" stroke-width="3" stroke-linecap="round">
           <path d="M30 40 Q39 34 48 40 T66 40 T84 40 T92 40"/>
           <path d="M26 51 Q35 45 44 51 T62 51 T80 51 T94 51"/>
         </g>
