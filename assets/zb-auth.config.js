@@ -6,6 +6,6 @@
  *   · 接入步骤见仓库 supabase/README.md。
  */
 window.ZB_AUTH_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: ''
+  supabaseUrl: 'https://omoayvmxzokqyjufovlj.supabase.co',
+  supabaseAnonKey: 'sb_publishable_cAE8j1b5b0LhSvCh55thjA_Y3m_5WwD'
 };

@@ -58,7 +58,7 @@
   }
 
   function init() {
-    loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2')
+    loadScript('assets/supabase.min.js?v=225')
       .then(function () {
         if (!window.supabase) throw new Error('sdk_missing');
         client = window.supabase.createClient(BASE_URL, ANON_KEY);

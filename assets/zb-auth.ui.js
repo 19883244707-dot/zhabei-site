@@ -24,7 +24,6 @@
     var css = document.createElement('style');
     css.textContent =
       '#authModal{position:fixed;inset:0;z-index:110;background:rgba(15,30,28,.55);display:none;align-items:center;justify-content:center;padding:16px}' +
-      '#authModal.open{display:flex}' +
       '#authModal .auth-card{'+cfg.card+'}' +
       '#authModal .auth-head{'+cfg.head+'}' +
       '#authModal .auth-body{'+cfg.body+'}' +
@@ -36,8 +35,8 @@
       '#authModal .auth-msg{font-size:12.5px;margin:8px 0;min-height:16px;color:#CA2444}' +
       '#authModal .auth-switch{margin-top:12px;text-align:center;font-size:12.5px;color:#5a6b7b}' +
       '#authModal .auth-switch a{color:#015293;cursor:pointer;text-decoration:underline}' +
-      '#authBadge{border:1px solid #cfe0f0;background:#fff;color:#015293;border-radius:18px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap}' +
-      '#authBadge.on{background:#e6f3fb}' +
+      '#authEntry{border:1px solid #cfe0f0;background:#fff;color:#015293;border-radius:18px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap}' +
+      '#authEntry.on{background:#e6f3fb}' +
       '#authProfileList{list-style:none;margin:10px 0 0;padding:0;max-height:140px;overflow-y:auto}' +
       '#authProfileList li{padding:8px 0;border-top:1px dashed #e5e9ef;font-size:13.5px}';
     document.head.appendChild(css);
@@ -80,7 +79,7 @@
 
     // 徽章入口（挂到头部按钮区，找不到则挂 body 末尾）
     var badge = document.createElement('button');
-    badge.id = 'authBadge';
+    badge.id = 'authEntry';
     badge.type = 'button';
     badge.textContent = '登录 / 注册';
     var ops = document.querySelector('.masthead .ops') || document.querySelector('.ops');
@@ -95,8 +94,8 @@
       $('authPaneProfile').style.display = pane === 'profile' ? '' : 'none';
       $('authTitle').textContent = pane === 'login' ? '登录' : pane === 'signup' ? '注册' : '个人中心';
     }
-    function open() { modal.classList.add('open'); render(); }
-    function close() { modal.classList.remove('open'); }
+    function open() { modal.classList.add('open'); modal.style.display = 'flex'; render(); }
+    function close() { modal.classList.remove('open'); modal.style.display = 'none'; }
 
     function localFavs() {
       try { return JSON.parse(localStorage.getItem('zb_favorites') || '[]'); } catch (e) { return []; }

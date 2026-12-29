@@ -77,6 +77,18 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
+-- 7) 表级与序列授权
+-- 说明：本项目未自动继承 public schema 默认权限，显式补齐表级 GRANT 与 bigserial 序列权限；
+--       行级数据仍由上方 RLS 策略限制为“仅本人可读可写”。anon 仅授只读，authenticated 为登录会话角色。
+grant usage on schema public to anon, authenticated;
+
+grant select on public.profiles to anon, authenticated;
+grant insert, update on public.profiles to authenticated;
+
+grant select on public.favorites to anon, authenticated;
+grant select, insert, delete on public.favorites to authenticated;
+grant usage, select on sequence public.favorites_id_seq to anon, authenticated;
+
 -- =====================================================================
 -- 控制台额外配置（无需 SQL，在 Auth 设置页操作）：
 --   · 关闭 “Confirm email / 邮箱确认”：允许注册后直接登录，无需点击邮件链接。

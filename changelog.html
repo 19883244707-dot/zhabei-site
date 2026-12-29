@@ -142,6 +142,15 @@
 
   <article class="doc">
     <div class="log-item">
+      <div class="log-head"><span class="log-ver">v2.25 · 可选账号与收藏云端同步</span><span class="log-date">2026-12-29</span></div>
+      <ul>
+        <li>新增可选账号功能：支持用户名 + 密码注册与登录，可填写昵称；不注册、不登录也可完整浏览全部村情内容。账号认证与资料、收藏数据接入开源 BaaS 平台 Supabase，按行级安全策略隔离，仅本人可读写自己的资料与收藏。</li>
+        <li>心愿地标收藏默认仅存本机浏览器；登录后可选择云端同步，首次登录合并不清空本机收藏，后续以本机清单为准同步；个人中心可查看并修改昵称。</li>
+        <li>前端仅持有可公开的匿名访问密钥，不内置服务端密钥；Supabase SDK 已本地化到站点素材目录。密码由托管服务哈希存储，前端不接触明文密码，不采集手机号、身份证号、住址等身份信息。</li>
+        <li>同步更新隐私说明与源码说明的口径，补充可选账号、本地存储与数据处理范围；未改动站点品牌、主体名称、页面样式与其他静态内容。</li>
+      </ul>
+    </div>
+    <div class="log-item">
       <div class="log-head"><span class="log-ver">v2.24 · GitHub 集成与交互增强</span><span class="log-date">2026-12-29</span></div>
       <ul>
         <li>接入 GitHub 公开仓库：源码页展示仓库主页、默认分支、Issues 反馈入口与静态版本号；仓库补充 README 说明站点结构、本地预览与所用开源组件。</li>
@@ -409,9 +418,9 @@
 </div>
 <script src="assets/lozad.min.js"></script>
 <script src="assets/ai.js"></script>
-<script src="assets/auth.config.js"></script>
-<script src="assets/auth.js"></script>
+<script src="assets/zb-auth.config.js?v=225"></script>
+<script src="assets/zb-auth.js?v=225"></script>
 <script src="assets/site.js"></script>
-<script src="assets/auth.ui.js"></script>
+<script src="assets/zb-auth.ui.js?v=225"></script>
 </body>
 </html>

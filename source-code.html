@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>源代码公开 · 闸北村｜灌南县新安镇 | 技术栈 · 目录结构 · 本地运行</title>
-<meta name="description" content="闸北村村情网站源代码公开说明：纯静态 HTML5、CSS、原生 JavaScript，无后端、无数据库、无用户登录；附站点目录结构、本地运行方式、技术栈与开源许可说明。">
+<meta name="description" content="闸北村村情网站源代码公开说明：前端纯静态 HTML5、CSS、原生 JavaScript，可选账号与收藏同步接入 Supabase；附站点目录结构、本地运行方式、技术栈与开源许可说明。">
 <meta name="keywords" content="闸北村网站源码,源代码公开,静态网站,HTML,CSS,原生JavaScript,开源说明,本地运行">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://4mmnjq9kfz537.doubao.link/app/app_17mtr7ve56s/source-code.html">
@@ -201,7 +201,7 @@
   <div class="hero">
     <div class="crumb">江苏省连云港市灌南县新安镇 · 闸北村</div>
     <h1>源代码公开</h1>
-    <p>本站为纯静态乡土文化展示网站，无后端、无数据库、无用户登录；下面公开其技术栈、目录结构、本地运行方式与许可说明。</p>
+    <p>本站为前端纯静态渲染的乡土文化展示网站，可选账号与收藏云端同步接入开源 BaaS Supabase；下面公开其技术栈、目录结构、本地运行方式与许可说明。</p>
   </div>
 </div>
 
@@ -210,14 +210,14 @@
 
   <article class="doc">
     <h2>一、站点简介</h2>
-    <p>本站为面向访客的纯静态乡土文化展示网站，用于介绍闸北村村情沿革、地理水系、地标风貌与民俗文化，并提供政务办事、监督举报、游玩服务等官方渠道指引。站点<strong>不设服务端程序、不部署数据库、不提供账号注册与登录</strong>，全部页面由浏览器直接渲染。</p>
+    <p>本站为面向访客的纯静态乡土文化展示网站，用于介绍闸北村村情沿革、地理水系、地标风貌与民俗文化，并提供政务办事、监督举报、游玩服务等官方渠道指引。站点自身<strong>不部署独立服务端程序</strong>，全部页面由浏览器直接渲染；可选的账号注册、登录与收藏云端同步接入开源 BaaS 平台 Supabase（托管用户认证与 Postgres 数据库，行级安全策略隔离各用户数据），前端仅持有可公开的匿名访问密钥，不内置任何服务端密钥。</p>
 
     <h2>二、技术栈</h2>
     <ul>
       <li><strong>页面结构：</strong>HTML5 语义化标签（header、nav、main、section、article、footer），每页一个 h1，图片均提供 alt 描述；</li>
       <li><strong>页面样式：</strong>原生 CSS，Grid / Flex 响应式布局，CSS 变量统一主题色，未使用前端框架；手机端单列、桌面端多栏自适应；</li>
-      <li><strong>交互脚本：</strong>原生 JavaScript 实现首屏轮播、图片灯箱、天气获取、本地前端 AI 助手（全站共享 <code>assets/ai.js</code>，规则问答，无后端、无外部模型、不写密钥）、访问统计回填、Canvas 原生视频播放器、字号调节 / 分享 / 打印 / 复制坐标等工具；全站共享 <code>assets/site.js</code> 提供锚点平滑滚动、阅读位置记忆、站内关键词搜索与高对比模式，均为本地渐进增强，不联网采集；</li>
-      <li><strong>外部资源：</strong>自托管字体镜像、Open-Meteo 免密钥天气接口、Vercount 匿名访问统计；页面不写入任何 API Key、密钥或访问令牌。</li>
+      <li><strong>交互脚本：</strong>原生 JavaScript 实现首屏轮播、图片灯箱、天气获取、本地前端 AI 助手（全站共享 <code>assets/ai.js</code>，规则问答，无外部模型、不写密钥）、访问统计回填、Canvas 原生视频播放器、字号调节 / 分享 / 打印 / 复制坐标等工具；全站共享 <code>assets/site.js</code> 提供锚点平滑滚动、阅读位置记忆、站内关键词搜索与高对比模式；可选账号与收藏同步由 <code>assets/zb-auth.js?v=225</code>、<code>assets/zb-auth.ui.js?v=225</code> 承担，Supabase SDK 已本地化到 <code>assets/supabase.min.js</code>；</li>
+      <li><strong>外部资源：</strong>自托管字体镜像、Open-Meteo 免密钥天气接口、Vercount 匿名访问统计、Supabase 开源 BaaS（仅用于可选账号认证与收藏云端同步，前端只携带公开匿名密钥）；页面不写入任何服务端密钥或访问令牌。</li>
     </ul>
 
     <h2>开源技术与生态</h2>
@@ -342,7 +342,7 @@
     <ul class="repo-list">
       <li><b>公开仓库：</b><a href="https://github.com/19883244707-dot/zhabei-site" target="_blank" rel="noopener">github.com/19883244707-dot/zhabei-site</a></li>
       <li><b>默认分支：</b>main（静态源码基线）</li>
-      <li><b>最新版本：</b>v2.24（发布日期 2026 年 12 月 29 日）</li>
+      <li><b>最新版本：</b>v2.25（发布日期 2026 年 12 月 29 日）</li>
       <li><b>问题反馈：</b><a href="https://github.com/19883244707-dot/zhabei-site/issues" target="_blank" rel="noopener">Issues 列表 / 新建反馈</a></li>
     </ul>
     <p class="meta">说明：版本号与发布日期由站点构建时写入静态文件，前台不直接调用仓库接口；站点不含任何账号凭证、密钥或用户个人信息。站点网页技术支持：海南省好运发商业管理集团有限责任公司。</p>
@@ -469,9 +469,9 @@
 </div>
 <script src="assets/lozad.min.js"></script>
 <script src="assets/ai.js"></script>
-<script src="assets/auth.config.js"></script>
-<script src="assets/auth.js"></script>
+<script src="assets/zb-auth.config.js?v=225"></script>
+<script src="assets/zb-auth.js?v=225"></script>
 <script src="assets/site.js"></script>
-<script src="assets/auth.ui.js"></script>
+<script src="assets/zb-auth.ui.js?v=225"></script>
 </body>
 </html>
