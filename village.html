@@ -480,6 +480,18 @@
   .faq-item .faq-a{padding:0 20px 16px;font-size:13px;color:var(--ink-soft);line-height:1.7}
   @media (max-width:860px){ .life-grid,.route-grid{grid-template-columns:1fr 1fr} }
   @media (max-width:640px){ .life-grid,.route-grid{grid-template-columns:1fr} }
+
+  /* ===== 交互增强：站内搜索 / 高对比 / 继续阅读 ===== */
+  main section[id]{scroll-margin-top:76px}
+  .site-search{max-width:1080px;margin:26px auto 0;padding:0 20px}
+  .site-search input{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:14.5px;font-family:inherit;background:var(--card);color:var(--ink);box-sizing:border-box}
+  .site-search input:focus{outline:1px solid var(--green-2);border-color:var(--green-2)}
+  #searchEmpty{display:none;max-width:1080px;margin:20px auto 0;padding:0 20px;color:var(--ink-soft);font-size:14px}
+  .continue-tip{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:10px 14px;display:flex;gap:12px;align-items:center;z-index:110;font-size:13.5px;color:var(--ink);transition:opacity .3s;max-width:90vw}
+  .continue-tip.hide{opacity:0}
+  .continue-tip button{border:none;background:var(--green);color:#fff;border-radius:9px;padding:7px 12px;font-size:13px;cursor:pointer;font-family:inherit;flex:none}
+  body.hi-contrast{--paper:#e9edf2;--card:#ffffff;--ink:#0d1b26;--ink-soft:#2c3e4d;--line:#1f2d3d;--green:#013f73;--green-2:#0f6fae;--green-soft:#d8ecf8}
+  body.hi-contrast .card,body.hi-contrast .col{border-width:1.5px}
 </style>
 </head>
 <body>
@@ -516,6 +528,7 @@
       <button type="button" id="btnReadStop">停止朗读</button>
       <button type="button" id="btnPrint">打印 / PDF</button>
       <button type="button" id="btnCoord">复制坐标</button>
+      <button type="button" id="btnContrast" aria-pressed="false">高对比</button>
     </div>
   </div>
 </div>
@@ -596,6 +609,10 @@
 
 <main>
 
+  <div class="site-search">
+    <input id="siteSearch" type="search" placeholder="搜索村史、人物、企业、景点、民俗、物产等关键词…" autocomplete="off">
+  </div>
+  <div id="searchEmpty">未找到包含该关键词的内容，可换个词试试。</div>
 
   <!-- 村情概览 -->
   <section id="overview" class="reveal">
@@ -1289,5 +1306,6 @@
 </script>
 <script defer src="https://cn.vercount.one/js"></script>
 <script src="assets/ai.js"></script>
+<script src="assets/site.js"></script>
 </body>
 </html>
