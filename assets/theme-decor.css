@@ -95,7 +95,50 @@ footer .fname{color:var(--gold-soft);letter-spacing:2px}
   border-color:rgba(154,111,34,.35) !important;
 }
 
+/* ---------- 快捷入口：描金深底块 + 顶部金线 ---------- */
+.quick a{position:relative;overflow:hidden;border:1px solid rgba(232,201,138,.32);transition:border-color .25s ease,box-shadow .25s ease}
+.quick a::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,#e8c98a,#9a6f22,#e8c98a);
+}
+.quick a::after{
+  content:"";position:absolute;right:-18px;bottom:-18px;width:64px;height:64px;border-radius:50%;
+  background:radial-gradient(circle,rgba(232,201,138,.16),transparent 70%);pointer-events:none;
+}
+.quick a:hover{border-color:rgba(232,201,138,.6);box-shadow:0 10px 26px rgba(23,54,79,.22)}
+.quick a b{color:#fff}
+
+/* ---------- 统计 / 指标块：金顶短线 + 细金边 ---------- */
+.stat,.idx-item{position:relative;border:1px solid var(--line-gold);border-radius:12px}
+.stat::before,.idx-item::before{
+  content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:28px;height:3px;border-radius:2px;
+  background:linear-gradient(90deg,#e8c98a,#9a6f22);
+}
+.stat .num,.idx-item .i-val{color:var(--deep)}
+
+/* ---------- 卡片顶部金云腰带 ---------- */
+.panel,.gov-card,.life-card,.festival-card,.term,.route,.lyg-card{overflow:hidden}
+.panel::after,.gov-card::after,.life-card::after,.festival-card::after,
+.term::after,.route::after,.lyg-card::after{
+  content:"";position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,rgba(154,111,34,.45),rgba(154,111,34,.06) 70%,transparent);
+}
+
+/* ---------- 星辰天幕：纯色横幅点缀疏星 ---------- */
+.hero-band::after{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.7;
+  background-image:
+    radial-gradient(1.6px 1.6px at 15% 25%,rgba(255,255,255,.55),transparent 60%),
+    radial-gradient(1.2px 1.2px at 32% 14%,rgba(232,201,138,.6),transparent 60%),
+    radial-gradient(1.4px 1.4px at 55% 30%,rgba(255,255,255,.4),transparent 60%),
+    radial-gradient(1.1px 1.1px at 72% 18%,rgba(232,201,138,.55),transparent 60%),
+    radial-gradient(1.5px 1.5px at 88% 32%,rgba(255,255,255,.5),transparent 60%),
+    radial-gradient(1.2px 1.2px at 45% 8%,rgba(255,255,255,.45),transparent 60%);
+}
+
 /* ---------- 窄屏兜底：云纹不抢内容 ---------- */
 @media (max-width:640px){
   .banner::before{opacity:.32}
+  .hero-band::after{opacity:.45}
 }
