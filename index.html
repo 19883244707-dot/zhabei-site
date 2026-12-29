@@ -402,6 +402,14 @@
   .arch-grid{gap:16px}
   .arch-grid .lyg-card{height:100%}
   .arch-grid .lyg-thumb{height:168px}
+  .deity-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:16px}
+  .deity-card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:20px 18px;text-align:center}
+  .deity-icon{width:64px;height:64px;margin:0 auto 12px;border-radius:50%;background:var(--green-soft);display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden}
+  .deity-icon img{width:52px;height:52px;object-fit:contain}
+  .deity-card b{font-family:"Noto Serif SC",serif;font-size:15.5px;color:var(--green);display:block}
+  .deity-card p{font-size:12.5px;color:var(--ink-soft);margin:6px 0 0;line-height:1.6}
+  @media (max-width:980px){ .deity-grid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  @media (max-width:640px){ .deity-grid{grid-template-columns:1fr} }
 
   /* ===== 页脚 ===== */
   footer{background:var(--green);margin-top:50px;padding:34px 20px 40px;text-align:center;color:#cfe0f0;font-size:13px}
@@ -488,7 +496,7 @@
   html{overflow-x:hidden;max-width:100%}
   body{max-width:100%}
   img,svg,video,canvas,iframe{max-width:100%}
-  .wrap,main,section,.in,.focus-grid,.quick,.cols3,.gallery,.gallery-grid,.stats,.grid,.col,.panel,.topic,.card,.news-card,.map-wrap,.landmark,.landmark-gallery,.village-list,.map-links,.tags,.ops,.toolbar,.lyg-grid,.lyg-card,.gn-news-grid,.gn-news-col{min-width:0;max-width:100%}
+  .wrap,main,section,.in,.focus-grid,.quick,.cols3,.gallery,.gallery-grid,.stats,.grid,.col,.panel,.topic,.card,.news-card,.map-wrap,.landmark,.landmark-gallery,.village-list,.map-links,.tags,.ops,.toolbar,.lyg-grid,.lyg-card,.gn-news-grid,.gn-news-col,.arch-grid,.deity-grid,.deity-card{min-width:0;max-width:100%}
   table{max-width:100%;word-break:break-word}
   .topbar,.masthead,.mainnav,.banner,.hero-band,footer{max-width:100%;overflow:hidden}
   @media (max-width:640px){
@@ -686,6 +694,51 @@
         <div class="lyg-thumb"><img src="assets/g2_niaokan.jpg" alt="五龙口环抱的仿唐古建筑群俯瞰" loading="lazy" data-src="assets/g2_niaokan.jpg"><span class="lyg-badge">4A 景区主体</span></div>
         <div class="lyg-body"><b>公园全景</b><p>五龙口五河环抱的仿唐古建筑群，黑瓦红墙、轴线分明，真君殿、团圆宫、斩蛟台等景点散布其间。</p></div>
       </a>
+    </div>
+
+    <!-- 二郎神文化符号 -->
+    <div class="sec-head reveal" style="margin-top:36px"><span class="idx">神</span><h2>二郎神文化符号</h2><span class="en">DEITY SYMBOLS</span></div>
+    <div class="deity-grid">
+      <div class="deity-card reveal">
+        <div class="deity-icon"><img src="assets/yangjian.png" alt="二郎真君形象"></div>
+        <b>二郎真君</b>
+        <p>通行神话中额生三目、银甲持刃的青年神将，为村内公园供奉的主神形象。</p>
+      </div>
+      <div class="deity-card reveal">
+        <div class="deity-icon">⚔️</div>
+        <b>三尖两刃刀</b>
+        <p>二郎真君随身兵器，民间形象中斩妖除害的标志性法器。</p>
+      </div>
+      <div class="deity-card reveal">
+        <div class="deity-icon">🐕</div>
+        <b>哮天犬</b>
+        <p>随侍二郎神的神犬，神话故事里与真君形影不离。</p>
+      </div>
+      <div class="deity-card reveal">
+        <div class="deity-icon">🪖</div>
+        <b>点兵聚首</b>
+        <p>园内“二郎点兵·七圣聚首”群雕，再现奉旨聚首、点兵点将的情景。</p>
+      </div>
+      <div class="deity-card reveal">
+        <div class="deity-icon">🌊</div>
+        <b>灌口斩蛟</b>
+        <p>灌江口斩蛟治水的地方传说，园区斩蛟台即据此典故而建。</p>
+      </div>
+      <div class="deity-card reveal">
+        <div class="deity-icon">🪨</div>
+        <b>劈山救母</b>
+        <p>慈孝阁结合劈山救母故事与二十四孝图，集中弘扬孝善文化。</p>
+      </div>
+      <div class="deity-card reveal">
+        <div class="deity-icon">👥</div>
+        <b>梅山神将</b>
+        <p>传说中梅山六兄弟随侍左右，为二郎真君麾下的神将部属。</p>
+      </div>
+      <div class="deity-card reveal">
+        <div class="deity-icon">🏞️</div>
+        <b>五龙口胜境</b>
+        <p>五河环抱、黑瓦红墙，二郎神故里的水乡胜境与仿唐建筑群。</p>
+      </div>
     </div>
 
     <!-- 国务院信息（直连中国政府网公开 JSONP 推送；失败保留静态兜底） -->
