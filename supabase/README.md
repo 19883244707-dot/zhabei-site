@@ -41,6 +41,16 @@ window.ZB_AUTH_CONFIG = {
 3. 前端登录 / 注册面板已内置「使用 GitHub 登录」按钮；OAuth 回跳后由 Supabase 建立会话，触发器按 GitHub 公开昵称 / 账号名补齐本站资料。
 4. 全程不在前端写入任何 Client Secret；Secret 仅保存在 Supabase 后台。
 
+## 三之二、启用通行密钥（WebAuthn，可选）
+
+1. 进入 Supabase **Authentication → Passkeys**：打开 **Enable Passkey authentication**，填写：
+   - **Relying Party Display Name**：通行密钥注册弹窗里展示的站名（如「闸北村公益站」）；
+   - **Relying Party ID**：本站裸域名（不含 scheme / 端口 / 路径），须为当前 origin 的域或其子域；
+   - **Relying Party Origins**：逗号分隔的允许来源，形如 `https://<host>`（HTTPS，loopback 除外）。
+2. 前端 `zb-auth.js` 创建客户端时已带 `auth.experimental.passkey: true`；登录面板提供「使用通行密钥登录」，个人中心可添加、查看与移除已存通行密钥。
+3. 前提：页面须运行在 HTTPS 或 localhost 安全上下文；通行密钥与 RP ID 绑定，后续更换域名会导致已存密钥失效，需重新添加。
+4. 生物特征与私钥仅保存在用户本人设备，本站与托管服务只存校验公钥与设备标识，不采集生物特征原图。
+
 ## 四、启用后需做的核对
 
 - 真实注册、登录、退出、收藏上云 / 拉取合并逐项自测通过后，再随站点整站发布。
@@ -50,6 +60,6 @@ window.ZB_AUTH_CONFIG = {
 ## 合规口径
 
 - 账号体系为**可选**：不注册、不登录也可完整浏览村情内容。
-- 仅采集邮箱、昵称、头像选择（内置 emoji）与本站收藏；不采集手机号、身份证号、住址等敏感信息；头像为站点内置图案，不上传、不收集用户图片。GitHub 登录仅读取公开昵称与公开头像标识，不读取私有仓库信息。
+- 仅采集邮箱、昵称、头像选择（内置 emoji）与本站收藏；不采集手机号、身份证号、住址等敏感信息；头像为站点内置图案，不上传、不收集用户图片。GitHub 登录仅读取公开昵称与公开头像标识，不读取私有仓库信息。通行密钥仅存储校验公钥与设备标识，生物特征与私钥不出设备。
 - 账号资料与收藏存储于 Supabase 托管数据库；前端不保存明文密码。
 - 用户可在个人中心自主注销：注销后删除云端收藏与本站资料并清除账号记录；删除动作由 schema.sql 中的 `delete_own_account()` 安全函数限定为仅删除本人，前端不接触服务端密钥。该函数随 schema.sql 在 SQL Editor 执行一次即可。

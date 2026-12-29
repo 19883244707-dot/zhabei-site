@@ -73,7 +73,9 @@
     });
     boot
       .then(function () {
-        client = window.supabase.createClient(BASE_URL, ANON_KEY);
+        client = window.supabase.createClient(BASE_URL, ANON_KEY, {
+          auth: { experimental: { passkey: true } }
+        });
         client.auth.onAuthStateChange(function (_ev, session) {
           user = (session && session.user) || null;
           loadProfile().then(notify);
@@ -159,6 +161,65 @@
         provider: p,
         options: { redirectTo: redirectUrl() }
       });
+      if (error) return { ok: false, error: error.message };
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: NET_ERR };
+    }
+  }
+
+  // 通行密钥（WebAuthn）能力探测
+  function webAuthnSupported() {
+    return !!(window && navigator && navigator.credentials && window.PublicKeyCredential);
+  }
+
+  // 注册通行密钥：须处于已登录状态（账号已确认、非匿名）
+  async function registerPasskey() {
+    if (!client || !user) return { ok: false, error: '未登录' };
+    if (!webAuthnSupported()) return { ok: false, error: '当前浏览器不支持通行密钥' };
+    try {
+      var { data, error } = await client.auth.registerPasskey();
+      if (error) return { ok: false, error: error.message };
+      return { ok: true, id: data && data.id };
+    } catch (e) {
+      return { ok: false, error: NET_ERR };
+    }
+  }
+
+  // 通行密钥登录：可发现凭证，无需先填邮箱
+  async function signInWithPasskey() {
+    if (!client) return { ok: false, error: '账号服务初始化中，请稍后重试' };
+    if (!webAuthnSupported()) return { ok: false, error: '当前浏览器不支持通行密钥' };
+    try {
+      var { data, error } = await client.auth.signInWithPasskey();
+      if (error) return { ok: false, error: error.message };
+      user = (data && data.user) || null;
+      await upsertProfile();
+      await loadProfile();
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: NET_ERR };
+    }
+  }
+
+  // 列出当前账号已存通行密钥
+  async function listPasskeys() {
+    if (!client || !user) return { ok: false, list: [] };
+    try {
+      var { data, error } = await client.auth.passkey.list();
+      if (error) return { ok: false, list: [] };
+      return { ok: true, list: data || [] };
+    } catch (e) {
+      return { ok: false, list: [] };
+    }
+  }
+
+  // 删除指定通行密钥
+  async function deletePasskey(id) {
+    if (!client || !user) return { ok: false, error: '未登录' };
+    if (!id) return { ok: false, error: '缺少通行密钥标识' };
+    try {
+      var { error } = await client.auth.passkey.delete({ passkeyId: id });
       if (error) return { ok: false, error: error.message };
       return { ok: true };
     } catch (e) {
@@ -303,6 +364,11 @@
     resendConfirm: resendConfirm,
     signIn: signIn,
     signInWithOAuth: signInWithOAuth,
+    passkeySupported: webAuthnSupported,
+    registerPasskey: registerPasskey,
+    signInWithPasskey: signInWithPasskey,
+    listPasskeys: listPasskeys,
+    deletePasskey: deletePasskey,
     signOut: signOut,
     updateNickname: updateNickname,
     updateAvatar: updateAvatar,

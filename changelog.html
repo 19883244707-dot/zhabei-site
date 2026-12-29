@@ -142,6 +142,13 @@
 
   <article class="doc">
     <div class="log-item">
+      <div class="log-head"><span class="log-ver">v2.33 · 通行密钥登录</span><span class="log-date">2026-12-29</span></div>
+      <ul>
+        <li>新增通行密钥（WebAuthn）登录：已登录账号可在个人中心添加本机通行密钥，之后用指纹、面容或设备钥匙直接登录，无需再输密码；个人中心可查看并移除已存通行密钥。</li>
+        <li>生物特征与私钥仅保存在用户本人设备，本站与托管服务只存校验公钥；通行密钥登录与邮箱、GitHub 登录并存；不采集手机号、身份证号等额外信息，未改动站点品牌、主体名称、页面样式与其他静态内容。</li>
+      </ul>
+    </div>
+    <div class="log-item">
       <div class="log-head"><span class="log-ver">v2.32 · GitHub 第三方登录</span><span class="log-date">2026-12-29</span></div>
       <ul>
         <li>登录与注册页新增 GitHub 第三方授权入口：点击后跳转 GitHub 完成授权，回跳本站自动创建或关联本站账号，仅读取 GitHub 公开昵称、头像标识与公开邮箱。</li>
@@ -470,7 +477,7 @@
 <script src="assets/ai.js"></script>
 <script src="assets/supabase.min.js?v=229"></script>
 <script src="assets/zb-auth.config.js?v=229"></script>
-<script src="assets/zb-auth.js?v=229"></script>
+<script src="assets/zb-auth.js?v=230"></script>
 <script src="assets/site.js"></script>
 <script src="assets/zb-auth.ui.js?v=229"></script>
 </body>

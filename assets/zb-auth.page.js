@@ -42,6 +42,53 @@
       favs.forEach(function (n) { var li = document.createElement('li'); li.textContent = n; list.appendChild(li); });
     }
 
+    function fmtDate(v) {
+      if (!v) return '';
+      try { return new Date(v).toLocaleDateString('zh-CN'); } catch (e) { return ''; }
+    }
+
+    async function renderPasskeys() {
+      var box = $('pfPasskeyBox'), list = $('pfPasskeyList'), addBtn = $('btnAddPasskey');
+      if (!list) return;
+      if (!A.passkeySupported()) { if (box) box.style.display = 'none'; return; }
+      list.innerHTML = '<li style="color:#9db8cc">读取中…</li>';
+      var r = await A.listPasskeys();
+      if (!r.ok) { list.innerHTML = '<li style="color:#9db8cc">暂无法读取通行密钥。</li>'; return; }
+      var keys = r.list || [];
+      if (!keys.length) { list.innerHTML = '<li style="color:#9db8cc">尚未添加通行密钥。</li>'; return; }
+      list.innerHTML = '';
+      keys.forEach(function (k) {
+        var li = document.createElement('li');
+        li.style.display = 'flex'; li.style.justifyContent = 'space-between';
+        li.style.alignItems = 'center'; li.style.gap = '10px';
+        var left = document.createElement('span');
+        left.textContent = (k.friendly_name || '通行密钥') + (k.created_at ? ' · ' + fmtDate(k.created_at) : '');
+        var del = document.createElement('button');
+        del.type = 'button'; del.className = 'auth-danger';
+        del.style.padding = '6px 10px'; del.style.fontSize = '12px'; del.textContent = '移除';
+        del.addEventListener('click', function () { removePasskey(k.id, del); });
+        li.appendChild(left); li.appendChild(del); list.appendChild(li);
+      });
+    }
+
+    async function addPasskey() {
+      var addBtn = $('btnAddPasskey'), tip = $('pfPasskeyMsg');
+      if (addBtn) addBtn.disabled = true;
+      if (tip) tip.textContent = '请在弹窗中完成指纹 / 面容验证…';
+      var r = await A.registerPasskey();
+      if (!r.ok) { if (tip) tip.textContent = r.error || '添加失败'; if (addBtn) addBtn.disabled = false; return; }
+      if (tip) tip.textContent = '通行密钥已添加';
+      await renderPasskeys();
+    }
+
+    async function removePasskey(id, btn) {
+      if (btn) btn.disabled = true;
+      var tip = $('pfPasskeyMsg');
+      var r = await A.deletePasskey(id);
+      if (!r.ok) { if (tip) tip.textContent = r.error || '移除失败'; if (btn) btn.disabled = false; return; }
+      renderPasskeys();
+    }
+
     function showProfile() {
       show('profile');
       var nick = A.getNickname() || '已登录';
@@ -60,6 +107,7 @@
       if (nickInput && document.activeElement !== nickInput) nickInput.value = meta.nickname || '';
       renderAvatars();
       renderFavs();
+      renderPasskeys();
     }
 
     function renderAvatars() {
@@ -143,6 +191,22 @@
     if (ghLogin) ghLogin.addEventListener('click', function () { githubAuth(ghLogin); });
     if (ghSignup) ghSignup.addEventListener('click', function () { githubAuth(ghSignup); });
 
+    // 通行密钥登录：本地唤起 WebAuthn 验证，成功后建立会话
+    async function passkeyLogin() {
+      var btn = $('btnPasskeyLogin');
+      if (btn) btn.disabled = true;
+      msg('正在唤起通行密钥…');
+      try {
+        var r = await A.signInWithPasskey();
+        if (!r.ok) { msg(r.error || '通行密钥登录失败'); if (btn) btn.disabled = false; return; }
+        await A.syncFavorites(localFavs());
+        msg(''); render();
+      } catch (e) { msg('网络或服务暂时不可用，请检查网络后重试'); if (btn) btn.disabled = false; }
+    }
+    var pkLogin = $('btnPasskeyLogin');
+    if (pkLogin) pkLogin.addEventListener('click', function () { passkeyLogin(); });
+    if (!A.passkeySupported() && pkLogin) pkLogin.style.display = 'none';
+
     // 注册
     var btnResend = $('btnResend');
     function showResend(email) {
@@ -194,6 +258,9 @@
       try { await A.signOut(); } catch (e) {}
       render();
     });
+
+    var btnAddPk = $('btnAddPasskey');
+    if (btnAddPk) btnAddPk.addEventListener('click', addPasskey);
 
     // 注销账号：二次确认 → 清云端收藏与账号 → 退出并清除本地收藏
     var btnDelete = $('btnDeleteAccount'),
