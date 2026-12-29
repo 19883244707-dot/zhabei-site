@@ -171,6 +171,20 @@
       finally { btn.disabled = false; }
     });
 
+    // 邮件免密 Magic Link：校验邮箱后发送登录链接，回跳后由 onReady 自动建立会话
+    var btnMagic = $('btnMagicLogin');
+    if (btnMagic) btnMagic.addEventListener('click', async function () {
+      var mail = $('lgEmail').value.trim();
+      if (!EMAIL_RE.test(mail)) { msg('请先填写正确的邮箱，再发送登录链接'); if ($('lgEmail')) $('lgEmail').focus(); return; }
+      btnMagic.disabled = true;
+      msg('正在发送登录链接…');
+      try {
+        var r = await A.signInWithMagicLink(mail);
+        if (!r.ok) { msg(r.error || '发送失败，请稍后重试'); btnMagic.disabled = false; return; }
+        msg('登录链接已发送到 ' + mail + '，请在邮箱中点击链接完成登录（无需密码）。');
+      } catch (e) { msg('网络或服务暂时不可用，请检查网络后重试'); btnMagic.disabled = false; }
+    });
+
     // GitHub 第三方 OAuth 登录/注册（跳转 GitHub 授权页，回跳后自动建立会话）
     async function githubAuth(btn) {
       if (!A.signInWithOAuth) return;

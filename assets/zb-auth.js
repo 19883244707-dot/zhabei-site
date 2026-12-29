@@ -24,6 +24,7 @@
       getNickname: function () { return ''; },
       signUp: function () { return Promise.resolve({ ok: false, error: '账号服务未配置' }); },
       signIn: function () { return Promise.resolve({ ok: false, error: '账号服务未配置' }); },
+      signInWithMagicLink: function () { return Promise.resolve({ ok: false, error: '账号服务未配置' }); },
       signOut: function () { return Promise.resolve({ ok: true }); },
       syncFavorites: function (local) { return Promise.resolve(local || []); },
       onReady: function (cb) { if (typeof cb === 'function') cb(); }
@@ -146,6 +147,24 @@
       await upsertProfile();
       await loadProfile();
       return { ok: true };
+    } catch (e) {
+      return { ok: false, error: NET_ERR };
+    }
+  }
+
+  // 邮件免密 Magic Link：发送含登录链接的邮件，用户点链接回跳后由回调建立会话（无需密码）。
+  // 本方法返回后不直接建会话，回跳后 onAuthStateChange / getSession 会补齐资料。
+  async function signInWithMagicLink(email) {
+    if (!client) return { ok: false, error: '账号服务初始化中，请稍后重试' };
+    var mail = normalizeEmail(email);
+    if (!mail) return { ok: false, error: '请填写邮箱' };
+    try {
+      var { error } = await client.auth.signInWithOtp({
+        email: mail,
+        options: { emailRedirectTo: redirectUrl() }
+      });
+      if (error) return { ok: false, error: error.message };
+      return { ok: true, pending: true };
     } catch (e) {
       return { ok: false, error: NET_ERR };
     }
@@ -363,6 +382,7 @@
     signUp: signUp,
     resendConfirm: resendConfirm,
     signIn: signIn,
+    signInWithMagicLink: signInWithMagicLink,
     signInWithOAuth: signInWithOAuth,
     passkeySupported: webAuthnSupported,
     registerPasskey: registerPasskey,
