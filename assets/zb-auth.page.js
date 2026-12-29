@@ -1,0 +1,140 @@
+/* 闸北村公益站 · 独立账号页脚本（login.html 专用，依赖 auth.js 暴露的 window.ZB_AUTH）
+ * 三视图：登录表单、注册表单、个人中心（昵称 / 心愿收藏 / 改昵称 / 退出）。
+ * 收藏沿用本机 localStorage 键 zb_favorites；登录后与云端合并同步。
+ */
+(function () {
+  'use strict';
+
+  function localFavs() {
+    try { return JSON.parse(localStorage.getItem('zb_favorites') || '[]'); } catch (e) { return []; }
+  }
+
+  function ready() {
+    var A = window.ZB_AUTH;
+    var app = document.getElementById('authApp');
+    if (!A || !A.enabled) {
+      if (app) app.innerHTML = '<div class="doc"><h2>账号服务暂未开放</h2><p>本站浏览无需登录；账号与收藏同步功能稍后开放。</p><p class="meta"><a href="index.html">← 返回首页</a></p></div>';
+      return;
+    }
+
+    var $ = function (id) { return document.getElementById(id); };
+    var msg = function (text, el) { (el || $('authMsg')).textContent = text || ''; };
+
+    function show(pane) {
+      $('paneLogin').style.display = pane === 'login' ? '' : 'none';
+      $('paneSignup').style.display = pane === 'signup' ? '' : 'none';
+      $('paneProfile').style.display = pane === 'profile' ? '' : 'none';
+      [['tabLogin', pane === 'login'], ['tabSignup', pane === 'signup'],
+       ['tabLogin2', pane === 'login'], ['tabSignup2', pane === 'signup']].forEach(function (p) {
+        var b = $(p[0]);
+        if (b) b.classList.toggle('active', p[1]);
+      });
+    }
+
+    function renderFavs() {
+      var list = $('authProfileList');
+      if (!list) return;
+      var favs = localFavs();
+      list.innerHTML = favs.length ? '' : '<li style="color:#9db8cc">暂无收藏，可在景点卡片上点「☆ 收藏」加入心愿清单。</li>';
+      favs.forEach(function (n) { var li = document.createElement('li'); li.textContent = n; list.appendChild(li); });
+    }
+
+    function showProfile() {
+      show('profile');
+      var nick = A.getNickname() || '已登录';
+      var u = A.getUser() || {};
+      var meta = u.user_metadata || {};
+      $('pfName').textContent = nick;
+      $('pfUser').textContent = meta.username ? '用户名：' + meta.username : '';
+      var av = $('pfAvatar');
+      if (av) av.textContent = (nick || '闸').charAt(0);
+      var nickInput = $('pfNick');
+      if (nickInput && document.activeElement !== nickInput) nickInput.value = meta.nickname || '';
+      renderFavs();
+    }
+
+    function render() {
+      if (A.isLoggedIn) showProfile(); else show('login');
+    }
+
+    // 面板切换
+    var goSignup = $('goSignup'), goLogin = $('goLogin');
+    if (goSignup) goSignup.addEventListener('click', function () { show('signup'); });
+    if (goLogin) goLogin.addEventListener('click', function () { show('login'); });
+    var tabLogin = $('tabLogin'), tabSignup = $('tabSignup'), tabLogin2 = $('tabLogin2'), tabSignup2 = $('tabSignup2');
+    if (tabLogin) tabLogin.addEventListener('click', function () { show('login'); });
+    if (tabSignup) tabSignup.addEventListener('click', function () { show('signup'); });
+    if (tabLogin2) tabLogin2.addEventListener('click', function () { show('login'); });
+    if (tabSignup2) tabSignup2.addEventListener('click', function () { show('signup'); });
+
+    // 登录
+    $('btnLogin').addEventListener('click', async function () {
+      var name = $('lgUser').value.trim(), pwd = $('lgPwd').value;
+      if (!name || !pwd) { msg('请填写用户名和密码'); return; }
+      var btn = $('btnLogin'); btn.disabled = true;
+      msg('登录中…');
+      try {
+        var r = await A.signIn(name, pwd);
+        if (!r.ok) { msg(r.error || '登录失败'); return; }
+        await A.syncFavorites(localFavs());
+        msg(''); render();
+      } catch (e) { msg('网络或服务暂时不可用，请检查网络后重试'); }
+      finally { btn.disabled = false; }
+    });
+
+    // 注册
+    $('btnSignup').addEventListener('click', async function () {
+      var name = $('sgUser').value.trim(), nick = $('sgNick').value.trim(), pwd = $('sgPwd').value;
+      if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) { msg('用户名需为 3–20 位字母、数字或下划线', $('authMsg2')); return; }
+      if (pwd.length < 6) { msg('密码至少 6 位', $('authMsg2')); return; }
+      var btn = $('btnSignup'); btn.disabled = true;
+      msg('注册中…', $('authMsg2'));
+      try {
+        var r = await A.signUp(name, pwd, nick);
+        if (!r.ok) { msg(r.error || '注册失败', $('authMsg2')); return; }
+        if (r.pendingConfirm) { msg('注册成功，请按提示完成邮箱确认后再登录', $('authMsg2')); return; }
+        await A.syncFavorites(localFavs());
+        msg('', $('authMsg2')); render();
+      } catch (e) { msg('网络或服务暂时不可用，请检查网络后重试', $('authMsg2')); }
+      finally { btn.disabled = false; }
+    });
+
+    // 改昵称
+    $('btnSaveNick').addEventListener('click', async function () {
+      var nick = $('pfNick').value.trim();
+      var tip = $('pfNickMsg');
+      if (!nick) { tip.textContent = '昵称不能为空'; return; }
+      if (nick.length > 20) { tip.textContent = '昵称不超过 20 字'; return; }
+      tip.textContent = '保存中…';
+      try {
+        var r = await A.updateNickname(nick);
+        if (!r.ok) { tip.textContent = r.error || '保存失败'; return; }
+        tip.textContent = ''; render();
+      } catch (e) { tip.textContent = '网络或服务暂时不可用，请检查网络后重试'; }
+    });
+
+    // 退出
+    $('btnLogout').addEventListener('click', async function () {
+      try { await A.signOut(); } catch (e) {}
+      render();
+    });
+
+    // 登录态变化后刷新徽章与收藏
+    A.onReady(function () {
+      if (A.isLoggedIn) {
+        A.syncFavorites(localFavs()).then(function (merged) {
+          try { localStorage.setItem('zb_favorites', JSON.stringify(merged)); } catch (e) {}
+          render();
+        });
+      } else {
+        render();
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', ready);
+  } else {
+    ready();
+  }
+})();
