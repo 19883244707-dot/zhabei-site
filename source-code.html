@@ -56,6 +56,14 @@
   .doc pre{background:#0f2436;color:#d7e6f2;border-radius:12px;padding:18px 20px;overflow-x:auto;font-family:"Noto Sans SC",Menlo,Consolas,monospace;font-size:12.5px;line-height:1.8;margin:12px 0}
   .doc code{font-family:Menlo,Consolas,monospace}
   .doc .tree li{margin:4px 0}
+  .oss-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:16px 0}
+  .oss{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--card)}
+  .oss b{font-family:"Noto Serif SC",serif;color:var(--green);font-size:15.5px}
+  .oss .oss-meta{display:inline-block;margin:6px 0;font-size:12px;color:var(--green-2);background:var(--green-soft);border-radius:8px;padding:2px 10px}
+  .oss p{font-size:13.5px;margin:6px 0;color:var(--ink-soft)}
+  .oss a{color:var(--green-2);text-decoration:none;font-size:13px}
+  .oss a:hover{text-decoration:underline}
+  @media (max-width:640px){ .oss-grid{grid-template-columns:1fr} }
 
   footer{background:var(--green);margin-top:50px;padding:30px 20px 40px;text-align:center;color:#cfe0f0;font-size:13px}
   footer .fname{color:#fff;margin-top:6px;letter-spacing:1px}
@@ -208,6 +216,47 @@
       <li><strong>交互脚本：</strong>原生 JavaScript 实现首屏轮播、图片灯箱、天气获取、本地前端 AI 助手（全站共享 <code>assets/ai.js</code>，规则问答，无后端、无外部模型、不写密钥）、访问统计回填、Canvas 原生视频播放器、字号调节 / 分享 / 打印 / 复制坐标等工具；全站共享 <code>assets/site.js</code> 提供锚点平滑滚动、阅读位置记忆、站内关键词搜索与高对比模式，均为本地渐进增强，不联网采集；</li>
       <li><strong>外部资源：</strong>自托管字体镜像、Open-Meteo 免密钥天气接口、Vercount 匿名访问统计；页面不写入任何 API Key、密钥或访问令牌。</li>
     </ul>
+
+    <h2>开源技术与生态</h2>
+    <p>本站不引入前端框架，页面运行基于以下开放标准与开源项目；所列许可证与出处以各项目官方公布为准。</p>
+    <div class="oss-grid">
+      <div class="oss">
+        <b>HTML5</b> <span class="oss-meta">页面结构标准</span>
+        <p>W3C / WHATWG 开放标准，用于语义化页面标签、文档结构与无障碍属性组织。</p>
+        <a href="https://whatwg.org/html" target="_blank" rel="noopener">WHATWG HTML 规范 ›</a>
+      </div>
+      <div class="oss">
+        <b>CSS3</b> <span class="oss-meta">样式与布局标准</span>
+        <p>W3C 开放标准，Grid / Flex 响应式布局、CSS 变量主题与移动端自适应均基于原生样式实现。</p>
+        <a href="https://www.w3.org/Style/CSS/" target="_blank" rel="noopener">W3C CSS 标准 ›</a>
+      </div>
+      <div class="oss">
+        <b>JavaScript（ECMAScript）</b> <span class="oss-meta">脚本语言标准</span>
+        <p>ECMA-262 开放标准，轮播、灯箱、问答、搜索、朗读等交互由原生脚本实现，未使用 React、Vue 等框架。</p>
+        <a href="https://ecma-international.org/" target="_blank" rel="noopener">Ecma 国际 ›</a>
+      </div>
+      <div class="oss">
+        <b>Noto Sans SC / Noto Serif SC</b> <span class="oss-meta">开源字体 · SIL OFL 1.1</span>
+        <p>Google 与 Adobe 联合发布的开源中文字体，经自托管字体镜像加载，用于全站正文与标题排版。</p>
+        <a href="https://github.com/notofonts" target="_blank" rel="noopener">Noto Fonts 项目 ›</a>
+      </div>
+      <div class="oss">
+        <b>Open-Meteo</b> <span class="oss-meta">气象数据接口 · AGPLv3 / 数据 CC BY 4.0</span>
+        <p>开源气象预报接口，首页天气与逐时、多日预报数据来自该公开服务，免密钥、非商业使用；页面已标注数据来源。</p>
+        <a href="https://open-meteo.com/en/licence" target="_blank" rel="noopener">Open-Meteo 许可证说明 ›</a>
+      </div>
+      <div class="oss">
+        <b>Vercount</b> <span class="oss-meta">访问统计组件 · GPL-3.0</span>
+        <p>开源网站访问计数器，用于匿名 PV / UV 与单页浏览量回填；仅返回计数数字，不采集姓名、手机号等身份信息。</p>
+        <a href="https://github.com/EvanNotFound/vercount" target="_blank" rel="noopener">Vercount 源码仓库 ›</a>
+      </div>
+      <div class="oss">
+        <b>Git</b> <span class="oss-meta">版本控制 · GPLv2</span>
+        <p>开源分布式版本控制系统，本站源码基线与历次变更通过 Git 托管于 GitHub，便于回溯与公开审计。</p>
+        <a href="https://git-scm.com/" target="_blank" rel="noopener">Git 官方网站 ›</a>
+      </div>
+    </div>
+    <div class="note">浏览器侧交互还使用 Fetch、IntersectionObserver、Canvas、SpeechSynthesis、localStorage 等 Web 开放标准 API，均由浏览器原生提供，未引入额外运行时或第三方框架。</div>
 
     <h2>三、目录结构</h2>
     <pre>zhabei-site/
