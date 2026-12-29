@@ -1,0 +1,64 @@
+{
+  "updated_at": "2026-12-28 15:40:06",
+  "sources": {
+    "guannan": {
+      "name": "灌南要闻",
+      "ok": true,
+      "updated_at": "2026-12-28 15:40:06",
+      "items": [
+        {
+          "title": "县十五届政府第74次常务会议召开",
+          "url": "http://www.guannan.gov.cn/gnzx/gnyw/content/6ec654ad-890a-4bcf-883e-c3ef71392bf6.html",
+          "date": "2026-12-23"
+        },
+        {
+          "title": "县委理论学习中心组召开学习会",
+          "url": "http://www.guannan.gov.cn/gnzx/gnyw/content/5f199274-4c47-4102-a01d-ad914c82443b.html",
+          "date": "2026-12-17"
+        },
+        {
+          "title": "县委常委会召开会议",
+          "url": "http://www.guannan.gov.cn/gnzx/gnyw/content/2ce71973-8e00-4415-ae31-eecb481ae52a.html",
+          "date": "2026-12-17"
+        },
+        {
+          "title": "县委议军会议暨“军事日”活动举行",
+          "url": "http://www.guannan.gov.cn/gnzx/gnyw/content/e02eda6c-6b9a-4dfc-94d2-03d3afb72dbd.html",
+          "date": "2026-12-17"
+        },
+        {
+          "title": "县领导参加所在选区人大代表换届选举投票",
+          "url": "http://www.guannan.gov.cn/gnzx/gnyw/content/db5dfe5b-bc1a-4467-be3e-02db871622ec.html",
+          "date": "2026-12-16"
+        },
+        {
+          "title": "县十五届政府第73次常务会议召开",
+          "url": "http://www.guannan.gov.cn/gnzx/gnyw/content/33c7848b-f99b-4efb-8b5f-d160bc6e5d8b.html",
+          "date": "2026-12-04"
+        }
+      ]
+    },
+    "zhabei_news": {
+      "name": "闸北村动态",
+      "ok": true,
+      "updated_at": "2026-12-28 15:40:06",
+      "items": [
+        {
+          "title": "新安镇：特色产业绘就乡村振兴多彩画卷",
+          "url": "http://www.guannan.gov.cn/gnzx/xzdt/content/d4514547-4b32-4226-b464-6c7c8bcb9b46.html",
+          "date": "2026-09-14"
+        },
+        {
+          "title": "县交通局：民声呼应“加速度” 铺就百姓“满意路”",
+          "date": "2026-03-20",
+          "url": "http://www.guannan.gov.cn/gnzx/bmxx/content/4573834e-2ca2-4005-b9d3-ffdbffd04aaa.html"
+        },
+        {
+          "title": "灌南城乡水环境治理浓墨重彩绘就灌南生态新画卷",
+          "date": "2024-05-15",
+          "url": "http://www.guannan.gov.cn/gnzx/gnyw/content/b38efbda-99f0-489c-b894-16dd09d2346c.html"
+        }
+      ]
+    }
+  }
+}

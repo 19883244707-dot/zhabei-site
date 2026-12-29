@@ -771,7 +771,7 @@
     <div class="leaflet-card">
       <div class="leaflet-head"><h3>交互地图</h3><span>可拖拽、缩放；点位为五龙口片区参照位置</span></div>
       <div id="zbLeaflet" aria-label="闸北村五龙口片区交互地图"></div>
-      <p class="leaflet-note">底图 © OpenStreetMap 贡献者；参照坐标 119.3254°E，34.1257°N，仅供村情公益介绍。</p>
+      <p class="leaflet-note">底图 © 高德地图；参照坐标 119.3254°E，34.1257°N，仅供村情公益介绍。</p>
     </div>
   </section>
 
@@ -1326,7 +1326,7 @@
     if(!box||!window.L) return;
     var LAT=34.1257, LON=119.3254;
     var map=L.map(box,{center:[LAT,LON],zoom:14,scrollWheelZoom:false,attributionControl:true});
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+    L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}',{subdomains:'1234',maxZoom:19,attribution:'© 高德地图'}).addTo(map);
     var icon=L.divIcon({className:'zb-marker',html:'<span class="zb-dot"></span>',iconSize:[18,18],iconAnchor:[9,9]});
     L.marker([LAT,LON],{icon:icon}).addTo(map)
       .bindPopup('闸北村 · 五龙口片区<br>二郎神文化遗迹公园坐落本村境内');
