@@ -1,0 +1,209 @@
+/* 闸北村公益站 · Supabase 鉴权模块（纯前端，无服务端代码）
+ * 职责：客户端懒初始化、注册/登录/退出、会话状态、资料补齐、收藏云端同步。
+ * 约定：
+ *   · 未在 auth.config.js 填写 supabaseUrl / supabaseAnonKey 时，本模块静默退出，
+ *     站点回退“未登录 / 本机偏好”模式，不发起任何后端请求。
+ *   · 登录标识为用户名；Supabase Auth 以邮箱为原生账号，前端将用户名映射为伪邮箱
+ *     <用户名>@zb.local；密码由 Supabase 哈希存储，前端不保存明文密码。
+ *   · 数据访问由后端 RLS 策略保护（见 supabase/schema.sql）。
+ */
+(function () {
+  'use strict';
+
+  var cfg = window.ZB_AUTH_CONFIG || {};
+  var BASE_URL = (cfg.supabaseUrl || '').replace(/\/+$/, '');
+  var ANON_KEY = cfg.supabaseAnonKey || '';
+  var configured = !!(BASE_URL && ANON_KEY);
+
+  // 未配置后端：暴露空实现，全站按未登录 / 本机模式运行
+  if (!configured) {
+    window.ZB_AUTH = {
+      enabled: false,
+      isLoggedIn: false,
+      getUser: function () { return null; },
+      getNickname: function () { return ''; },
+      signUp: function () { return Promise.resolve({ ok: false, error: '账号服务未配置' }); },
+      signIn: function () { return Promise.resolve({ ok: false, error: '账号服务未配置' }); },
+      signOut: function () { return Promise.resolve({ ok: true }); },
+      syncFavorites: function (local) { return Promise.resolve(local || []); },
+      onReady: function (cb) { if (typeof cb === 'function') cb(); }
+    };
+    return;
+  }
+
+  var client = null;
+  var user = null;
+  var ready = false;
+  var readyCbs = [];
+
+  function pseudoEmail(username) {
+    return String(username || '').trim().toLowerCase() + '@zb.local';
+  }
+
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = resolve;
+      s.onerror = function () { reject(new Error('sdk_load_failed')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function notify() {
+    window.ZB_AUTH.isLoggedIn = !!user;
+    readyCbs.forEach(function (cb) { try { cb(user); } catch (e) {} });
+    readyCbs = [];
+  }
+
+  function init() {
+    loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2')
+      .then(function () {
+        if (!window.supabase) throw new Error('sdk_missing');
+        client = window.supabase.createClient(BASE_URL, ANON_KEY);
+        client.auth.onAuthStateChange(function (_ev, session) {
+          user = (session && session.user) || null;
+          loadProfile().then(notify);
+        });
+        return client.auth.getSession();
+      })
+      .then(async function (res) {
+        user = (res && res.data && res.data.session && res.data.session.user) || null;
+        await loadProfile();
+        ready = true;
+        notify();
+      })
+      .catch(function () { ready = true; notify(); });
+  }
+
+  // 注册：用户名 + 密码 + 昵称
+  async function signUp(username, password, nickname) {
+    if (!client) return { ok: false, error: '账号服务初始化中，请稍后重试' };
+    var meta = { username: String(username || '').trim(), nickname: String(nickname || '').trim() };
+    var { data, error } = await client.auth.signUp({
+      email: pseudoEmail(username),
+      password: password,
+      options: { data: meta }
+    });
+    if (error) return { ok: false, error: error.message };
+    // 若后台开启了邮箱确认，data.session 可能为空，需提示用户
+    if (!data.session) return { ok: true, pendingConfirm: true };
+    user = data.user || null;
+    await upsertProfile();
+    await loadProfile();
+    return { ok: true };
+  }
+
+  // 登录：用户名 + 密码
+  async function signIn(username, password) {
+    if (!client) return { ok: false, error: '账号服务初始化中，请稍后重试' };
+    var { data, error } = await client.auth.signInWithPassword({
+      email: pseudoEmail(username),
+      password: password
+    });
+    if (error) return { ok: false, error: error.message };
+    user = (data && data.user) || null;
+    await upsertProfile();
+    await loadProfile();
+    return { ok: true };
+  }
+
+  async function signOut() {
+    try { if (client) await client.auth.signOut(); } catch (e) {}
+    user = null;
+    notify();
+    return { ok: true };
+  }
+
+  async function upsertProfile() {
+    if (!client || !user) return;
+    var meta = user.user_metadata || {};
+    await client.from('profiles').upsert({
+      id: user.id,
+      username: String(meta.username || '').trim(),
+      nickname: String(meta.nickname || '').trim()
+    }, { onConflict: 'id' });
+  }
+
+  // 从 profiles 表回读昵称/用户名，覆盖本地会话元数据，避免改昵称或刷新后显示旧值
+  async function loadProfile() {
+    if (!client || !user) return;
+    try {
+      var { data } = await client.from('profiles').select('username,nickname').eq('id', user.id).maybeSingle();
+      if (data) {
+        var old = user.user_metadata || {};
+        user.user_metadata = Object.assign({}, old, {
+          username: data.username || old.username,
+          nickname: data.nickname || old.nickname
+        });
+      }
+    } catch (e) {}
+  }
+
+  // 更新昵称（同时写回本地用户元数据，保证会话内一致）
+  async function updateNickname(nickname) {
+    if (!client || !user) return { ok: false, error: '未登录' };
+    var nick = String(nickname || '').trim();
+    var { error } = await client.from('profiles').upsert({
+      id: user.id,
+      username: String((user.user_metadata || {}).username || '').trim(),
+      nickname: nick
+    }, { onConflict: 'id' });
+    if (error) return { ok: false, error: error.message };
+    try { user.user_metadata = Object.assign({}, user.user_metadata, { nickname: nick }); } catch (e) {}
+    return { ok: true };
+  }
+
+  // 收藏云端同步。prune=false（首次登录）：只合并，把云端与本机取并集，避免新设备清空旧收藏；
+  // prune=true（本机收藏切换后）：以本机清单为准，移除云端已被取消的项。未登录原样返回。
+  async function syncFavorites(localNames, prune) {
+    var local = Array.isArray(localNames) ? localNames.slice() : [];
+    if (!client || !user) return local;
+    try {
+      var { data, error } = await client.from('favorites').select('id,name');
+      if (error) return local;
+      var cloud = data || [];
+      var cloudNames = cloud.map(function (r) { return r.name; });
+      var toAdd = local.filter(function (n) { return cloudNames.indexOf(n) < 0; });
+      if (toAdd.length) {
+        await client.from('favorites').insert(
+          toAdd.map(function (name) { return { user_id: user.id, name: name }; })
+        );
+      }
+      if (prune) {
+        var toDel = cloud.filter(function (r) { return local.indexOf(r.name) < 0; });
+        if (toDel.length) {
+          await client.from('favorites').delete().in('id', toDel.map(function (r) { return r.id; }));
+        }
+        return local;
+      }
+      var merged = local.concat(cloudNames).filter(function (n, i, arr) { return n && arr.indexOf(n) === i; });
+      return merged;
+    } catch (e) {
+      return local;
+    }
+  }
+
+  window.ZB_AUTH = {
+    enabled: true,
+    isLoggedIn: false,
+    getUser: function () { return user; },
+    getNickname: function () {
+      if (!user) return '';
+      var m = user.user_metadata || {};
+      return m.nickname || m.username || '';
+    },
+    signUp: signUp,
+    signIn: signIn,
+    signOut: signOut,
+    updateNickname: updateNickname,
+    syncFavorites: syncFavorites,
+    onReady: function (cb) {
+      if (ready) { if (typeof cb === 'function') cb(user); }
+      else readyCbs.push(cb);
+    }
+  };
+
+  init();
+})();

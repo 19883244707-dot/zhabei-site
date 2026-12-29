@@ -1,0 +1,84 @@
+-- =====================================================================
+-- 闸北村公益站 · Supabase 后端结构与权限策略（PostgreSQL）
+-- 在 Supabase 控制台 → SQL Editor 中执行一次即可。
+-- 说明：
+--   · 本站前端以“用户名 + 密码”作为登录标识；Supabase Auth 原生以邮箱为账号，
+--     前端将用户名映射为伪邮箱 <用户名>@zb.local，密码由 Supabase 哈希存储，
+--     前端不接触明文密码，也不保存任何服务端密钥。
+--   · 所有表开启行级安全（RLS），用户只能读写自己的资料与收藏。
+-- =====================================================================
+
+-- 1) 用户资料表（一行对应一个 auth 用户）
+create table if not exists public.profiles (
+  id          uuid primary key references auth.users(id) on delete cascade,
+  username    text not null unique,
+  nickname    text,
+  created_at  timestamptz not null default now()
+);
+
+-- 2) 云端收藏表（登录用户的心愿地标，一用户一名单条）
+create table if not exists public.favorites (
+  id          bigserial primary key,
+  user_id     uuid not null references auth.users(id) on delete cascade,
+  name        text not null,
+  created_at  timestamptz not null default now(),
+  unique (user_id, name)
+);
+
+create index if not exists favorites_user_id_idx on public.favorites(user_id);
+
+-- 3) 开启行级安全
+alter table public.profiles  enable row level security;
+alter table public.favorites enable row level security;
+
+-- 4) 资料表策略：仅本人可读写自己的资料
+drop policy if exists "profiles_select_self" on public.profiles;
+create policy "profiles_select_self" on public.profiles
+  for select using (auth.uid() = id);
+
+drop policy if exists "profiles_insert_self" on public.profiles;
+create policy "profiles_insert_self" on public.profiles
+  for insert with check (auth.uid() = id);
+
+drop policy if exists "profiles_update_self" on public.profiles;
+create policy "profiles_update_self" on public.profiles
+  for update using (auth.uid() = id) with check (auth.uid() = id);
+
+-- 5) 收藏表策略：仅本人可读写自己的收藏
+drop policy if exists "favorites_select_self" on public.favorites;
+create policy "favorites_select_self" on public.favorites
+  for select using (auth.uid() = user_id);
+
+drop policy if exists "favorites_insert_self" on public.favorites;
+create policy "favorites_insert_self" on public.favorites
+  for insert with check (auth.uid() = user_id);
+
+drop policy if exists "favorites_delete_self" on public.favorites;
+create policy "favorites_delete_self" on public.favorites
+  for delete using (auth.uid() = user_id);
+
+-- 6) 新用户注册后自动写入一条空资料（用户名由前端在注册时补齐）
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer set search_path = public
+as $$
+begin
+  insert into public.profiles (id, username, nickname)
+  values (new.id, coalesce(new.raw_user_meta_data->>'username', ''),
+                  coalesce(new.raw_user_meta_data->>'nickname', ''))
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- =====================================================================
+-- 控制台额外配置（无需 SQL，在 Auth 设置页操作）：
+--   · 关闭 “Confirm email / 邮箱确认”：允许注册后直接登录，无需点击邮件链接。
+--   · 在 Authentication → URL Configuration 中把本站域名加入 Site URL / Redirect URLs。
+-- =====================================================================
