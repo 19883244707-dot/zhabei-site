@@ -188,6 +188,20 @@
     return { ok: true };
   }
 
+  // 注销账号：先清本站云端收藏，再经 SECURITY DEFINER RPC 删除当前用户（仅本人）
+  async function deleteAccount() {
+    if (!client || !user) return { ok: false, error: '未登录' };
+    try {
+      try { await client.from('favorites').delete().eq('user_id', user.id); } catch (e) {}
+      var { error } = await client.rpc('delete_own_account');
+      if (error) return { ok: false, error: error.message };
+      user = null;
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: NET_ERR };
+    }
+  }
+
   // 收藏云端同步。prune=false（首次登录）：只合并，把云端与本机取并集，避免新设备清空旧收藏；
   // prune=true（本机收藏切换后）：以本机清单为准，移除云端已被取消的项。未登录原样返回。
   async function syncFavorites(localNames, prune) {
@@ -236,6 +250,7 @@
     signOut: signOut,
     updateNickname: updateNickname,
     updateAvatar: updateAvatar,
+    deleteAccount: deleteAccount,
     syncFavorites: syncFavorites,
     onReady: function (cb) {
       if (ready) { if (typeof cb === 'function') cb(user); }

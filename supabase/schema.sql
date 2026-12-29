@@ -79,7 +79,28 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- 7) 表级与序列授权
+-- 7) 自助注销：已登录用户仅删除自己的账号（SECURITY DEFINER，无需前端服务端密钥）
+--   · 函数不接受参数，删除范围限定为 auth.uid() 对应行，客户端无法删除他人账号；
+--   · profiles、favorites 均以 auth.users(id) on delete cascade 关联，删账号后自动级联清理；
+--   · 仅授予 authenticated 执行，不授予 anon / public；
+--   · 在 Supabase 控制台 → SQL Editor 执行一次即可。
+create or replace function public.delete_own_account()
+returns void
+language plpgsql
+security definer set search_path = ''
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'not authenticated';
+  end if;
+  delete from auth.users where id = auth.uid();
+end;
+$$;
+
+revoke all on function public.delete_own_account() from public, anon;
+grant execute on function public.delete_own_account() to authenticated;
+
+-- 8) 表级与序列授权
 -- 说明：本项目未自动继承 public schema 默认权限，显式补齐表级 GRANT 与 bigserial 序列权限；
 --       行级数据仍由上方 RLS 策略限制为“仅本人可读可写”。anon 仅授只读，authenticated 为登录会话角色。
 grant usage on schema public to anon, authenticated;

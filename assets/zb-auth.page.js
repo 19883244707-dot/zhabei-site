@@ -156,6 +156,25 @@
       render();
     });
 
+    // 注销账号：二次确认 → 清云端收藏与账号 → 退出并清除本地收藏
+    var btnDelete = $('btnDeleteAccount'),
+      btnCancel = $('btnCancelDelete'),
+      btnConfirm = $('btnConfirmDelete'),
+      confirmBox = $('deleteConfirm');
+    if (btnDelete) btnDelete.addEventListener('click', function () { confirmBox.style.display = ''; });
+    if (btnCancel) btnCancel.addEventListener('click', function () { confirmBox.style.display = 'none'; });
+    if (btnConfirm) btnConfirm.addEventListener('click', async function () {
+      var tip = $('deleteMsg');
+      btnConfirm.disabled = true;
+      try {
+        var r = await A.deleteAccount();
+        if (!r.ok) { tip.textContent = r.error || '注销失败，请稍后重试'; btnConfirm.disabled = false; return; }
+        try { localStorage.removeItem('zb_favorites'); } catch (e) {}
+        try { await A.signOut(); } catch (e) {}
+        location.href = 'index.html';
+      } catch (e) { tip.textContent = '网络或服务暂时不可用，请检查网络后重试'; btnConfirm.disabled = false; }
+    });
+
     // 登录态变化后刷新徽章与收藏
     A.onReady(function () {
       if (A.isLoggedIn) {

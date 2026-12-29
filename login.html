@@ -85,6 +85,14 @@
   .av-item.active{border-color:var(--green);background:var(--green-soft);box-shadow:0 0 0 2px var(--green-soft)}
   .avatar.is-emoji{background:var(--green-soft)}
   .pf-msg{font-size:12.5px;color:var(--red);margin-top:6px;min-height:16px}
+  .danger-zone{margin-top:22px;padding-top:18px;border-top:1px dashed var(--line)}
+  .danger-title{font-size:14px;color:var(--red);font-weight:700;margin-bottom:6px}
+  .danger-note{font-size:12.5px;color:var(--ink-soft)}
+  .danger-actions{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .auth-danger{border:1px solid var(--red);background:#fff;color:var(--red);border-radius:12px;padding:10px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+  .auth-danger:disabled{opacity:.6}
+  .danger-confirm{margin-top:10px}
+  .danger-confirm p{font-size:12.5px;color:var(--ink-soft);margin-bottom:8px}
   .profile-actions{display:flex;gap:10px;margin-top:18px}
   .auth-ghost{flex:1;border:1px solid var(--green);background:#fff;color:var(--green);border-radius:12px;padding:10px;font-size:13px;cursor:pointer;font-family:inherit}
   .auth-ghost.solid{flex:1}
@@ -215,6 +223,21 @@
           <button class="auth-ghost" id="btnLogout" type="button">退出登录</button>
           <a class="auth-ghost solid" href="index.html" style="text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center">返回首页</a>
         </div>
+        <div class="danger-zone">
+          <div class="danger-title">账号注销</div>
+          <p class="danger-note">注销后将删除你的收藏与本站资料，账号不可恢复；注销仅针对本站账号，不影响其他平台。</p>
+          <div class="danger-actions">
+            <button class="auth-danger" id="btnDeleteAccount" type="button">注销账号</button>
+          </div>
+          <div class="danger-confirm" id="deleteConfirm" style="display:none">
+            <p>确认注销？收藏与个人资料将一并删除，不可恢复。</p>
+            <div class="danger-actions">
+              <button class="auth-danger" id="btnConfirmDelete" type="button">确认注销</button>
+              <button class="auth-ghost" id="btnCancelDelete" type="button">取消</button>
+            </div>
+          </div>
+          <div class="pf-msg" id="deleteMsg"></div>
+        </div>
       </div>
 
       <div class="auth-note">本站为村情公益介绍，账号仅用于收藏同步；密码由服务端加密存储，前端不保存明文。浏览村情、公园、办事与文旅信息无需登录。</div>
@@ -271,9 +294,9 @@
 </script>
 
 <script defer src="https://cn.vercount.one/js"></script>
-<script src="assets/supabase.min.js?v=228"></script>
-<script src="assets/zb-auth.config.js?v=228"></script>
-<script src="assets/zb-auth.js?v=228"></script>
-<script src="assets/zb-auth.page.js?v=228"></script>
+<script src="assets/supabase.min.js?v=229"></script>
+<script src="assets/zb-auth.config.js?v=229"></script>
+<script src="assets/zb-auth.js?v=229"></script>
+<script src="assets/zb-auth.page.js?v=229"></script>
 </body>
 </html>

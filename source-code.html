@@ -216,7 +216,7 @@
     <ul>
       <li><strong>页面结构：</strong>HTML5 语义化标签（header、nav、main、section、article、footer），每页一个 h1，图片均提供 alt 描述；</li>
       <li><strong>页面样式：</strong>原生 CSS，Grid / Flex 响应式布局，CSS 变量统一主题色，未使用前端框架；手机端单列、桌面端多栏自适应；</li>
-      <li><strong>交互脚本：</strong>原生 JavaScript 实现首屏轮播、图片灯箱、天气获取、本地前端 AI 助手（全站共享 <code>assets/ai.js</code>，规则问答，无外部模型、不写密钥）、访问统计回填、Canvas 原生视频播放器、字号调节 / 分享 / 打印 / 复制坐标等工具；全站共享 <code>assets/site.js</code> 提供锚点平滑滚动、阅读位置记忆、站内关键词搜索与高对比模式；可选账号与收藏同步由 <code>assets/zb-auth.js?v=228</code>（鉴权核心）、<code>assets/zb-auth.ui.js?v=228</code>（全站入口徽章）、<code>assets/zb-auth.page.js?v=228</code>（独立账号页登录/注册/个人中心）承担，Supabase SDK 已本地化到 <code>assets/supabase.min.js</code>；</li>
+      <li><strong>交互脚本：</strong>原生 JavaScript 实现首屏轮播、图片灯箱、天气获取、本地前端 AI 助手（全站共享 <code>assets/ai.js</code>，规则问答，无外部模型、不写密钥）、访问统计回填、Canvas 原生视频播放器、字号调节 / 分享 / 打印 / 复制坐标等工具；全站共享 <code>assets/site.js</code> 提供锚点平滑滚动、阅读位置记忆、站内关键词搜索与高对比模式；可选账号与收藏同步由 <code>assets/zb-auth.js?v=229</code>（鉴权核心）、<code>assets/zb-auth.ui.js?v=229</code>（全站入口徽章）、<code>assets/zb-auth.page.js?v=229</code>（独立账号页登录/注册/个人中心）承担，Supabase SDK 已本地化到 <code>assets/supabase.min.js</code>；</li>
       <li><strong>外部资源：</strong>自托管字体镜像、Open-Meteo 免密钥天气接口、Vercount 匿名访问统计、Supabase 开源 BaaS（仅用于可选账号认证与收藏云端同步，前端只携带公开匿名密钥）；页面不写入任何服务端密钥或访问令牌。</li>
     </ul>
 
@@ -320,7 +320,7 @@
       <li><strong>village.html：</strong>村情详情，按建制沿革、地理水系、区位地图、村域地标、片区风貌、区域历史、民俗文化、本地物产与经营主体、公益游览路线、村情常见问答分栏呈现；</li>
       <li><strong>park.html：</strong>二郎神文化遗迹公园独立介绍页，含公园概况、主要景点、民俗传说、风光灯箱、推荐游览动线与最佳季节提示、游览购票指引；票价、开放时间以景区现场公示为准，页面不收款、不出票、不代预约；</li>
       <li><strong>links.html：</strong>第三方与政务网站入口导航，含国家部委、省市县政务、监督举报、工商登记与信用核查（国家企业信用信息公示系统、信用中国、信用江苏）及英烈褒扬（中华英烈网烈士英名录、县烈士陵园、省退役军人事务厅），所有外链均在新窗口打开，本站不代理其内容、不缓存名录与工商数据；</li>
-      <li><strong>login.html：</strong>独立账号页，同一页内分段切换登录、注册表单，登录后进入个人中心（昵称展示与修改、内置 emoji 头像选择、心愿收藏清单、退出登录）；鉴权核心沿用原有 Supabase 模块，未登录仍可完整浏览各板块；头像为站点内置图案，不上传、不收集用户图片，页面不收集手机号等个人信息；</li>
+      <li><strong>login.html：</strong>独立账号页，同一页内分段切换登录、注册表单，登录后进入个人中心（昵称展示与修改、内置 emoji 头像选择、心愿收藏清单、退出登录、账号自主注销）；鉴权核心沿用原有 Supabase 模块，未登录仍可完整浏览各板块；头像为站点内置图案，不上传、不收集用户图片，页面不收集手机号等个人信息；账号注销经数据库安全函数限定为仅删除本人，前端不接触服务端密钥；</li>
       <li><strong>assets/：</strong>图片、视频素材与 AI 知识库数据文件，经静态托管引用；站点不采集访客上传文件。</li>
       <li><strong>国务院信息（JSONP 直连）：</strong>首页“国务院信息”由浏览器直接加载中国政府网公开 JSONP 推送（免 Key、固定回调名），经标题/日期转义、链接协议白名单与超时处理后渲染，失败保留静态条目；不经过本地 JSON 文件，站点运行时仍无后端、无数据库。</li>
       <li><strong>news-data.json 与 scripts/fetch_news.py：</strong>灌南要闻在构建/离线阶段由脚本从公开政府门户列表汇总生成；闸北村动态由脚本遍历灌南要闻、乡镇动态、部门信息列表并进入详情页，正文命中关键词“闸北村”才收录，按 URL 去重并保留旧缓存。前端读取同目录 JSON 渲染；脚本不在访客浏览器中运行。抓取失败时页面保留原有静态条目，不生成空列表或虚构内容。</li>
@@ -344,7 +344,7 @@
     <ul class="repo-list">
       <li><b>公开仓库：</b><a href="https://github.com/19883244707-dot/zhabei-site" target="_blank" rel="noopener">github.com/19883244707-dot/zhabei-site</a></li>
       <li><b>默认分支：</b>main（静态源码基线）</li>
-      <li><b>最新版本：</b>v2.29（发布日期 2026 年 12 月 29 日）</li>
+      <li><b>最新版本：</b>v2.30（发布日期 2026 年 12 月 29 日）</li>
       <li><b>问题反馈：</b><a href="https://github.com/19883244707-dot/zhabei-site/issues" target="_blank" rel="noopener">Issues 列表 / 新建反馈</a></li>
     </ul>
     <p class="meta">说明：版本号与发布日期由站点构建时写入静态文件，前台不直接调用仓库接口；站点不含任何账号凭证、密钥或用户个人信息。站点网页技术支持：海南省好运发商业管理集团有限责任公司。</p>
@@ -471,10 +471,10 @@
 </div>
 <script src="assets/lozad.min.js"></script>
 <script src="assets/ai.js"></script>
-<script src="assets/supabase.min.js?v=228"></script>
-<script src="assets/zb-auth.config.js?v=228"></script>
-<script src="assets/zb-auth.js?v=228"></script>
+<script src="assets/supabase.min.js?v=229"></script>
+<script src="assets/zb-auth.config.js?v=229"></script>
+<script src="assets/zb-auth.js?v=229"></script>
 <script src="assets/site.js"></script>
-<script src="assets/zb-auth.ui.js?v=228"></script>
+<script src="assets/zb-auth.ui.js?v=229"></script>
 </body>
 </html>
