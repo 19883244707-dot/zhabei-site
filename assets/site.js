@@ -263,57 +263,28 @@
     var css = document.createElement('style');
     css.textContent =
       '#zbYangjian{position:fixed;top:30%;left:0;right:0;z-index:60;pointer-events:none}' +
-      '#zbYangjian .yj{position:absolute;top:0;width:96px;pointer-events:auto;animation:yjFloat 4.2s ease-in-out infinite}' +
+      '#zbYangjian .yj{position:absolute;top:0;width:118px;pointer-events:auto;animation:yjFloat 4.2s ease-in-out infinite}' +
       '#zbYangjian .yj-left{left:10px}' +
       '#zbYangjian .yj-right{right:10px}' +
       '#zbYangjian .yj-inner{width:100%;display:block}' +
+      '#zbYangjian .yj-img{width:100%;height:auto;display:block;user-select:none;pointer-events:none}' +
       '#zbYangjian .yj-right .yj-inner{transform:scaleX(-1)}' +
       '#zbYangjian .yj-close{position:absolute;top:-4px;right:-2px;width:20px;height:20px;border-radius:50%;border:1px solid rgba(1,82,147,.3);background:#fff;color:#015293;font-size:13px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}' +
       '@keyframes yjFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}' +
-      '@media(max-width:900px){#zbYangjian .yj{width:64px}}' +
-      '@media(max-width:560px){#zbYangjian .yj{width:52px;opacity:.72}}';
+      '@media(max-width:900px){#zbYangjian .yj{width:72px}}' +
+      '@media(max-width:560px){#zbYangjian .yj{width:58px;opacity:.72}}';
     document.head.appendChild(css);
 
-    // 神将（杨戬）内联 SVG：手持三尖两刃刀，蓝金配色
-    var SVG =
-      '<svg viewBox="0 0 120 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-      '<defs><linearGradient id="yjCloak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c91d4"/><stop offset="1" stop-color="#015293"/></linearGradient></defs>' +
-      // 三尖两刃刀（右侧外露）
-      '<rect x="84" y="62" width="6" height="178" rx="2" fill="#7a5a26"/>' +
-      '<rect x="76" y="54" width="22" height="7" rx="2" fill="#c8a24a"/>' +
-      '<path d="M87 8 L94 36 L80 36 Z" fill="#e8f1f8" stroke="#c8a24a" stroke-width="1.3"/>' +
-      '<path d="M81 30 L71 50 L83 42 Z" fill="#e8f1f8" stroke="#c8a24a" stroke-width="1.3"/>' +
-      '<path d="M93 30 L103 50 L91 42 Z" fill="#e8f1f8" stroke="#c8a24a" stroke-width="1.3"/>' +
-      '<circle cx="87" cy="54" r="3.4" fill="#c8a24a"/>' +
-      // 披风
-      '<path d="M26 92 Q14 162 22 238 L86 238 Q96 162 84 92 Z" fill="url(#yjCloak)"/>' +
-      // 躯干铠甲
-      '<path d="M36 98 L74 98 L78 172 L32 172 Z" fill="#015293"/>' +
-      '<path d="M32 172 L78 172 L84 216 L26 216 Z" fill="#0e6fa8"/>' +
-      '<circle cx="34" cy="102" r="10" fill="#1c91d4"/><circle cx="76" cy="102" r="10" fill="#1c91d4"/>' +
-      '<path d="M55 102 L55 168" stroke="#c8a24a" stroke-width="2"/>' +
-      // 手臂握刀
-      '<path d="M38 112 L52 126 L48 138 L34 124 Z" fill="#f3d9b8"/>' +
-      '<path d="M72 112 L60 124 L64 136 L78 124 Z" fill="#f3d9b8"/>' +
-      // 头与长髯
-      '<circle cx="53" cy="54" r="17" fill="#f3d9b8"/>' +
-      '<path d="M41 58 Q53 94 65 58 Q59 66 53 66 Q47 66 41 58 Z" fill="#2f2f2f"/>' +
-      '<circle cx="48" cy="50" r="2" fill="#2f2f2f"/><circle cx="58" cy="50" r="2" fill="#2f2f2f"/>' +
-      // 神将盔
-      '<path d="M36 42 Q53 20 70 42 L70 33 L36 33 Z" fill="#c8a24a"/>' +
-      '<circle cx="53" cy="26" r="4" fill="#c8a24a"/>' +
-      '<path d="M41 30 Q30 22 26 8" stroke="#c8a24a" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
-      '<path d="M65 30 Q76 22 80 8" stroke="#c8a24a" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
-      // 云纹底座
-      '<ellipse cx="53" cy="242" rx="32" ry="8" fill="#bcdcf0" opacity=".55"/>' +
-      '</svg>';
+    // 神将（杨戬）位图：手持三尖两刃刀、携哮天犬，透明背景 PNG，随站打包本地加载
+    var IMG = 'assets/yangjian.png';
 
     function build(){
       var box = document.createElement('div');
       box.id = 'zbYangjian';
+      var img = '<img class="yj-img" src="' + IMG + '" alt="" loading="lazy" draggable="false">';
       box.innerHTML =
-        '<figure class="yj yj-left"><div class="yj-inner">' + SVG + '</div><button type="button" class="yj-close" aria-label="关闭神将">×</button></figure>' +
-        '<figure class="yj yj-right"><div class="yj-inner">' + SVG + '</div><button type="button" class="yj-close" aria-label="关闭神将">×</button></figure>';
+        '<figure class="yj yj-left"><div class="yj-inner">' + img + '</div><button type="button" class="yj-close" aria-label="关闭神将">×</button></figure>' +
+        '<figure class="yj yj-right"><div class="yj-inner">' + img + '</div><button type="button" class="yj-close" aria-label="关闭神将">×</button></figure>';
       document.body.appendChild(box);
 
       // 重开入口挂到头部 ops 区，默认隐藏，仅在已关闭时出现
