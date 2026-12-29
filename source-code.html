@@ -53,6 +53,9 @@
   .doc li{margin:6px 0}
   .doc .note{margin-top:16px;background:var(--green-soft);border-left:3px solid var(--green-2);border-radius:10px;padding:14px 18px;font-size:13.5px;color:var(--ink-soft)}
   .doc .meta{color:var(--ink-soft);font-size:12.5px;margin-top:18px}
+  .repo-list{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+  .repo-list li{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:13.5px}
+  .repo-list a{color:var(--green-2);word-break:break-all}
   .doc pre{background:#0f2436;color:#d7e6f2;border-radius:12px;padding:18px 20px;overflow-x:auto;font-family:"Noto Sans SC",Menlo,Consolas,monospace;font-size:12.5px;line-height:1.8;margin:12px 0}
   .doc code{font-family:Menlo,Consolas,monospace}
   .doc .tree li{margin:4px 0}
@@ -335,9 +338,16 @@
     </div>
 
     <h2>七、源码仓库</h2>
-    <p>公开源码仓库地址以实际公开仓库为准；当前页面未挂载外部代码仓库链接。站点网页技术支持：海南省好运发商业管理集团有限责任公司。</p>
+    <p>本站为纯静态公益站点，源码基线与历次变更通过 Git 托管于 GitHub，便于回溯与公开审计；仓库内附 README 说明站点结构、本地预览方式与所用开源组件。</p>
+    <ul class="repo-list">
+      <li><b>公开仓库：</b><a href="https://github.com/19883244707-dot/zhabei-site" target="_blank" rel="noopener">github.com/19883244707-dot/zhabei-site</a></li>
+      <li><b>默认分支：</b>main（静态源码基线）</li>
+      <li><b>最新版本：</b>v2.24（发布日期 2026 年 12 月 29 日）</li>
+      <li><b>问题反馈：</b><a href="https://github.com/19883244707-dot/zhabei-site/issues" target="_blank" rel="noopener">Issues 列表 / 新建反馈</a></li>
+    </ul>
+    <p class="meta">说明：版本号与发布日期由站点构建时写入静态文件，前台不直接调用仓库接口；站点不含任何账号凭证、密钥或用户个人信息。站点网页技术支持：海南省好运发商业管理集团有限责任公司。</p>
 
-    <p class="meta">本说明最近更新：2026 年 12 月 28 日</p>
+    <p class="meta">本说明最近更新：2026 年 12 月 29 日</p>
 </article>
 </main>
 

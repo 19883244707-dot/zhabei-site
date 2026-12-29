@@ -142,6 +142,16 @@
 
   <article class="doc">
     <div class="log-item">
+      <div class="log-head"><span class="log-ver">v2.24 · GitHub 集成与交互增强</span><span class="log-date">2026-12-29</span></div>
+      <ul>
+        <li>接入 GitHub 公开仓库：源码页展示仓库主页、默认分支、Issues 反馈入口与静态版本号；仓库补充 README 说明站点结构、本地预览与所用开源组件。</li>
+        <li>新增意见反馈：便民页点击按钮跳转 GitHub Issues 新建页，自动预填反馈标题与当前页面地址，前台不写入任何 token。</li>
+        <li>便民贴士由仓库化数据文件 assets/tips.json 驱动，读取失败时使用内置兜底条目，不写空列表。</li>
+        <li>交互增强：图片灯箱预览复用各页既有骨架；章节滚动跟随高亮（scrollspy）；站内搜索命中关键词高亮；村情页地图“复位中心”按钮回到片区参照坐标；地标卡片心愿收藏仅存本机浏览器，不上传个人信息。</li>
+        <li>版本号与发布日期为构建时写入的静态值，前台不直接调用仓库接口；未改动站点品牌、主体名称、页面样式与其他静态内容。</li>
+      </ul>
+    </div>
+    <div class="log-item">
       <div class="log-head"><span class="log-ver">v2.23 · 接入开源工具库</span><span class="log-date">2026-12-29</span></div>
       <ul>
         <li>本地化引入五个开源工具库：Swiper（首屏触摸轮播）、Day.js（日期解析与格式化）、Chart.js（七日气温趋势折线图）、Leaflet（村情页可拖拽缩放交互地图，高德路网底图）、lozad.js（图片懒加载）。</li>

@@ -625,6 +625,9 @@
       </div>
     </div>
 
+      <div class="sec-head reveal" style="margin-top:36px"><span class="idx">帖</span><h2>便民贴士</h2><span class="en">TIPS</span></div>
+    <div class="life-grid" id="tipsGrid"></div>
+
       <div class="sec-head reveal" style="margin-top:36px"><span class="idx">办</span><h2>政务办事</h2><span class="en">GOVERNMENT</span></div>
     <div class="gov-grid">
       <a class="gov-card" href="http://gnxaz.jszwfw.gov.cn/index.html" target="_blank" rel="noopener">
@@ -704,6 +707,14 @@
       </a>
     </div>
     <p class="gov-contact">统一举报电话：12388　·　来信：灌南县人民中路 1 号 县纪委监委信访室　·　来访：县信访局一楼接待大厅纪委接待室<br>本站仅提供官方渠道指引，不收集、不登记、不代为提交任何检举控告材料；实名举报由纪检监察机关依规受理并反馈</p>
+
+      <div class="sec-head reveal" style="margin-top:36px"><span class="idx">馈</span><h2>意见反馈</h2><span class="en">FEEDBACK</span></div>
+    <div class="panel">
+      <p>如发现本站信息有误、链接失效或有便民建议，可通过公开源码仓库的 Issues 提交反馈；点击下方按钮将自动跳转并预填反馈标题与页面信息，由仓库维护者查阅。本站不在前台留存您的联系方式与反馈内容。</p>
+      <div class="poster-actions" style="margin-top:14px">
+        <a class="primary" id="issueFeedback" href="https://github.com/19883244707-dot/zhabei-site/issues/new" target="_blank" rel="noopener" style="border:1px solid var(--green);background:var(--green);color:#fff;border-radius:18px;padding:9px 16px;font-size:13px">前往 GitHub Issues 反馈 ›</a>
+      </div>
+    </div>
 
       <div class="sec-head reveal" id="checklist" style="margin-top:36px"><span class="idx">办</span><h2>高频事项办理指引</h2><span class="en">CHECKLIST</span></div>
     <div class="life-grid">
@@ -865,6 +876,15 @@
   // 渐显
   const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }),{threshold:.12});
   document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  // GitHub Issues 反馈预填跳转（不在前端写入任何 token）
+  (function(){
+    var a=document.getElementById('issueFeedback');
+    if(!a) return;
+    var title=encodeURIComponent('闸北村公益站意见反馈');
+    var body=encodeURIComponent('反馈页面：'+location.href+'\n\n建议或问题：\n');
+    a.href='https://github.com/19883244707-dot/zhabei-site/issues/new?title='+title+'&body='+body;
+  })();
 </script>
 
 <script>

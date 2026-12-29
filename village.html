@@ -277,6 +277,15 @@
   .leaflet-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
   .leaflet-head h3{font-size:16px;color:var(--green)}
   .leaflet-head span{font-size:12.5px;color:var(--ink-soft)}
+  .map-reset{margin-left:auto;border:1px solid var(--green);background:#fff;color:var(--green);border-radius:14px;padding:5px 13px;font-size:12.5px;cursor:pointer;font-family:inherit}
+  .map-reset:hover{background:var(--green-soft)}
+  .fav-btn{border:1px solid var(--gold);background:#fff;color:var(--gold);border-radius:14px;padding:6px 14px;font-size:13px;cursor:pointer;font-family:inherit;margin-left:10px}
+  .fav-btn.fav-on{background:var(--gold);color:#fff}
+  .fav-panel{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px 20px;margin-top:18px}
+  .fav-panel h3{font-family:var(--serif),serif;font-size:15px;color:var(--green);margin-bottom:10px}
+  #favList{list-style:none;margin:0;padding:0}
+  #favList li{padding:8px 0;border-top:1px dashed var(--line);font-size:13.5px;color:var(--ink)}
+  #favList li:first-child{border-top:0}
   #zbLeaflet{height:340px;border-radius:12px;overflow:hidden;z-index:1}
   .leaflet-note{font-size:12px;color:var(--ink-soft);margin-top:8px}
   .leaflet-popup-content{font-family:"Noto Sans SC",sans-serif;font-size:13px}
@@ -769,7 +778,7 @@
       </div>
     </div>
     <div class="leaflet-card">
-      <div class="leaflet-head"><h3>交互地图</h3><span>可拖拽、缩放；点位为五龙口片区参照位置</span></div>
+      <div class="leaflet-head"><h3>交互地图</h3><span>可拖拽、缩放；点位为五龙口片区参照位置</span><button type="button" id="mapReset" class="map-reset">复位中心</button></div>
       <div id="zbLeaflet" aria-label="闸北村五龙口片区交互地图"></div>
       <p class="leaflet-note">底图 © 高德地图；参照坐标 119.3254°E，34.1257°N，仅供村情公益介绍。</p>
     </div>
@@ -788,7 +797,7 @@
           </div>
         </div>
         <div>
-          <h3>二郎神文化遗迹公园</h3>
+          <h3>二郎神文化遗迹公园 <button type="button" class="fav-btn" data-fav="二郎神文化遗迹公园">☆ 收藏</button></h3>
           <p>公园位于县城以北 1 千米的五龙口核心区，五河交汇之处，地处本村境内。2010 年动工，总投资 1.2 亿元，占地 20.67 万平方米，工程分两期建设，为首期投资 6000 万元的仿唐古建筑群，以弘扬“孝”文化、西游文化为主题。</p>
           <div class="facts">
             <div><b>占地约 20.67 万㎡</b><span>工程分两期建设</span></div>
@@ -805,6 +814,11 @@
         <span class="cctv-txt"><b>央视《走遍中国》：吴承恩与二郎神</b><small>CCTV-4 中文国际 · 走进灌南专题报道（B 站可直接播放）</small></span>
         <em>观看 ›</em>
       </a>
+      <div class="fav-panel">
+        <h3>我的心愿收藏</h3>
+        <ul id="favList"></ul>
+        <p class="mat-note">收藏仅保存在本机浏览器，不联网、不上传个人信息；清除浏览器数据后清单会清空。</p>
+      </div>
     </div>
   </section>
 
@@ -1336,6 +1350,8 @@
     L.marker([LAT,LON],{icon:icon}).addTo(map)
       .bindPopup('闸北村 · 五龙口片区<br>二郎神文化遗迹公园坐落本村境内');
     window.addEventListener('load',function(){ map.invalidateSize(); });
+    var rb=document.getElementById('mapReset');
+    if(rb) rb.addEventListener('click',function(){ map.setView([LAT,LON],14); });
   })();
 </script>
 <script defer src="https://cn.vercount.one/js"></script>
