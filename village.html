@@ -1298,10 +1298,15 @@
     function info(c){ return CODE[c]||["多云","⛅"]; }
     var wk=["周日","周一","周二","周三","周四","周五","周六"];
     function el(id){return document.getElementById(id);}
-    function fail(){ el('wxCond').textContent='天气暂不可用'; el('wxMeta').textContent='稍后可刷新重试'; }
-    fetch("https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LON+"&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FShanghai&forecast_days=3")
-      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
-      .then(function(d){
+    function fail(){
+      el('wxTemp').textContent='--°C';
+      el('wxCond').textContent='天气暂不可用';
+      el('wxMeta').textContent='稍后可刷新重试';
+      var ico=el('wxNow')&&el('wxNow').querySelector('.ico'); if(ico) ico.textContent='⛅';
+      var db=el('wxDays'); if(db) db.innerHTML='';
+    }
+    var WX_URL="https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LON+"&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FShanghai&forecast_days=3";
+    function renderWeather(d){
         var cur=d.current, w=info(cur.weather_code);
         el('wxTemp').textContent=Math.round(cur.temperature_2m)+"°C";
         el('wxCond').textContent=w[0];
@@ -1311,13 +1316,13 @@
         d.daily.time.forEach(function(t,i){
           var dd=new Date(t+"T00:00:00"), dw=i===0?"今天":(i===1?"明天":wk[dd.getDay()]);
           var dwc=info(d.daily.weather_code[i]);
-          var p=typeof d.daily.precipitation_probability_max[i]==='number'?(" · 降水 "+d.daily.precipitation_probability_max[i]+"%"):"";
           var div=document.createElement('div'); div.className='day';
           div.innerHTML='<div class="d">'+dw+'</div><div class="di">'+dwc[1]+'</div><div class="tr">'+Math.round(d.daily.temperature_2m_min[i])+'° / '+Math.round(d.daily.temperature_2m_max[i])+'°</div>';
           box.appendChild(div);
         });
-      })
-      .catch(fail);
+    }
+    function loadWeather(){ return fetch(WX_URL).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(renderWeather); }
+    loadWeather().catch(function(){ setTimeout(function(){ loadWeather().catch(fail); }, 1500); });
   })();
 
   // 交互地图（Leaflet 开源库；库缺失或底图不可达时保留示意图与外部地图链接）

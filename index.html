@@ -1184,10 +1184,17 @@
       return window.dayjs ? dayjs(t).format("MM/DD") : t.slice(5);
     }
     function el(id){return document.getElementById(id);}
-    function fail(){ el('wxCond').textContent='天气暂不可用'; el('wxMeta').textContent='稍后可刷新重试'; }
-    fetch("https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LON+"&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,precipitation_probability&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FShanghai&forecast_days=7")
-      .then(function(r){ if(!r.ok) throw 0; return r.json(); })
-      .then(function(d){
+    function fail(){
+      el('wxTemp').textContent='--°C';
+      el('wxCond').textContent='天气暂不可用';
+      el('wxMeta').textContent='稍后可刷新重试';
+      var ico=el('wxNow')&&el('wxNow').querySelector('.ico'); if(ico) ico.textContent='⛅';
+      var db=el('wxDays'); if(db) db.innerHTML='';
+      var hb=el('hourly'); if(hb) hb.innerHTML='';
+      var lb=el('lifeIndex'); if(lb) lb.innerHTML='';
+    }
+    var WX_URL="https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LON+"&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,precipitation_probability&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FShanghai&forecast_days=7";
+    function renderWeather(d){
         var cur=d.current, w=info(cur.weather_code);
         el('wxTemp').textContent=Math.round(cur.temperature_2m)+"°C";
         el('wxCond').textContent=w[0];
@@ -1202,7 +1209,9 @@
           box.appendChild(div);
         });
         renderLife(cur); renderHourly(d); renderChart(d);
-      }).catch(fail);
+    }
+    function loadWeather(){ return fetch(WX_URL).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(renderWeather); }
+    loadWeather().catch(function(){ setTimeout(function(){ loadWeather().catch(fail); }, 1500); });
 
     function lifeAdvice(t, humidity, wind, rainP){
       // 简单可读的生活建议
