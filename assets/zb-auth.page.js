@@ -267,6 +267,21 @@
       } catch (e) { tip.textContent = '网络或服务暂时不可用，请检查网络后重试'; }
     });
 
+    // 修改密码
+    $('btnSavePwd').addEventListener('click', async function () {
+      var p1 = $('pfPwdNew').value, p2 = $('pfPwd2').value, tip = $('pfPwdMsg');
+      if (p1.length < 6) { tip.textContent = '新密码至少 6 位'; return; }
+      if (p1 !== p2) { tip.textContent = '两次输入的密码不一致'; return; }
+      var btn = $('btnSavePwd'); btn.disabled = true;
+      tip.textContent = '更新中…';
+      try {
+        var r = await A.updatePassword(p1);
+        if (!r.ok) { tip.textContent = r.error || '更新失败'; btn.disabled = false; return; }
+        tip.textContent = '密码已更新';
+        $('pfPwdNew').value = ''; $('pfPwd2').value = '';
+      } catch (e) { tip.textContent = '网络或服务暂时不可用，请检查网络后重试'; btn.disabled = false; }
+    });
+
     // 退出
     $('btnLogout').addEventListener('click', async function () {
       try { await A.signOut(); } catch (e) {}

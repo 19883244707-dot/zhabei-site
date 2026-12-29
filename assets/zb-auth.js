@@ -25,6 +25,7 @@
       signUp: function () { return Promise.resolve({ ok: false, error: '账号服务未配置' }); },
       signIn: function () { return Promise.resolve({ ok: false, error: '账号服务未配置' }); },
       signInWithMagicLink: function () { return Promise.resolve({ ok: false, error: '账号服务未配置' }); },
+      updatePassword: function () { return Promise.resolve({ ok: false, error: '账号服务未配置' }); },
       signOut: function () { return Promise.resolve({ ok: true }); },
       syncFavorites: function (local) { return Promise.resolve(local || []); },
       onReady: function (cb) { if (typeof cb === 'function') cb(); }
@@ -322,6 +323,20 @@
     return { ok: true };
   }
 
+  // 修改密码：已登录会话内更新；邮箱密码、OAuth、通行密钥账号均可在此设置 / 重置密码。
+  async function updatePassword(newPwd) {
+    if (!client || !user) return { ok: false, error: '未登录' };
+    var pwd = String(newPwd || '');
+    if (pwd.length < 6) return { ok: false, error: '新密码至少 6 位' };
+    try {
+      var { error } = await client.auth.updateUser({ password: pwd });
+      if (error) return { ok: false, error: error.message };
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: NET_ERR };
+    }
+  }
+
   // 注销账号：先清本站云端收藏，再经 SECURITY DEFINER RPC 删除当前用户（仅本人）
   async function deleteAccount() {
     if (!client || !user) return { ok: false, error: '未登录' };
@@ -392,6 +407,7 @@
     signOut: signOut,
     updateNickname: updateNickname,
     updateAvatar: updateAvatar,
+    updatePassword: updatePassword,
     deleteAccount: deleteAccount,
     syncFavorites: syncFavorites,
     onReady: function (cb) {
