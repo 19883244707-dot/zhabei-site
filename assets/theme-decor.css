@@ -1,0 +1,75 @@
+/* ============================================================
+ * 闸北村公益站 · 二郎神神话主题装饰层（v2.46）
+ * 纯 CSS / 内联 SVG，不改变页面布局与交互；仅做氛围点缀。
+ * 配色：玄青战甲 #17364f · 铜青 #4a8a93 · 鎏金 #b8862f/#e8c98a · 米帛 #F0E7D2
+ * ============================================================ */
+
+:root{
+  --gold:#b8862f;
+  --gold-soft:#e8c98a;
+  --bronze:#4a8a93;
+  --deep:#17364f;
+  --deep2:#10283c;
+  --line-gold:#E4DCC8;
+}
+
+/* ---------- 首屏祥云天幕：双层霞光 + 左右淡金云纹 ---------- */
+.banner,.hero-band{
+  background:
+    radial-gradient(1200px 440px at 84% -12%, rgba(232,201,138,.18), transparent 60%),
+    radial-gradient(900px 380px at 6% 112%, rgba(74,138,147,.24), transparent 62%),
+    linear-gradient(135deg,#10283c 0%,#17364f 45%,#4a8a93 100%);
+}
+.banner::before,.hero-band::before{
+  content:"";
+  position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 90'%3E%3Cg fill='none' stroke='%23e8c98a' stroke-width='2' stroke-linecap='round' opacity='.55'%3E%3Cpath d='M22,66 Q18,44 40,46 Q42,26 64,30 Q76,12 96,26 Q116,20 120,38 Q140,36 142,54 Q140,70 118,68 L38,68 Q24,68 22,66 Z'/%3E%3Cpath d='M52,48 q8,-11 20,-5 M88,44 q11,-7 20,2'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 90'%3E%3Cg fill='none' stroke='%23F2EAD6' stroke-width='2' stroke-linecap='round' opacity='.35'%3E%3Cpath d='M22,66 Q18,44 40,46 Q42,26 64,30 Q76,12 96,26 Q116,20 120,38 Q140,36 142,54 Q140,70 118,68 L38,68 Q24,68 22,66 Z'/%3E%3Cpath d='M52,48 q8,-11 20,-5 M88,44 q11,-7 20,2'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat:no-repeat,no-repeat;
+  background-position:92% 88%,4% 12%;
+  background-size:44% auto,38% auto;
+}
+.hero-band .focus{position:relative;z-index:1}
+.banner .cap,
+.banner .ar,
+.banner .dots,
+.banner .swiper-pagination{position:relative;z-index:2}
+
+/* ---------- 章节标题：鎏金编号块 + 标题金竖线 ---------- */
+.sec-head .idx{
+  background:linear-gradient(135deg,#17364f 0%,#2c4a5e 100%);
+  border:1px solid rgba(232,201,138,.55);
+  box-shadow:0 0 0 2px rgba(184,134,47,.12),0 6px 14px rgba(23,54,79,.18);
+}
+.sec-head h2{position:relative;padding-left:13px}
+.sec-head h2::before{
+  content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:4px;height:18px;border-radius:2px;
+  background:linear-gradient(180deg,#e8c98a,#b8862f);
+}
+.sec-head .en{color:var(--gold);letter-spacing:2.5px}
+
+/* ---------- 卡片：暖金细边 + 悬停轻浮起 ---------- */
+.panel,.gov-card,.gn-news-col,.life-card,.festival-card,.term,.route,
+.ticket-col,.nbs-trend,.nbs-card,.faq-item,.lyg-card,.poster-wrap{
+  border-color:var(--line-gold);
+}
+.panel:hover,.gov-card:hover,.life-card:hover,.festival-card:hover,.term:hover,
+.route:hover,.ticket-col:hover,.nbs-card:hover,.lyg-card:hover{
+  border-color:rgba(184,134,47,.45);
+  box-shadow:0 12px 30px rgba(23,54,79,.13);
+}
+
+/* ---------- 页脚：鎏金顶线 + 称号暖金 ---------- */
+footer{border-top:2px solid rgba(184,134,47,.5)}
+footer .fname{color:var(--gold-soft);letter-spacing:2px}
+
+/* ---------- 主题徽章 / 标签：浅帛底描金 ---------- */
+.cctv-tag,.life-card .life-tags span,.festival-card .f-tag{
+  border-color:rgba(184,134,47,.35) !important;
+}
+
+/* ---------- 窄屏兜底：云纹不抢内容 ---------- */
+@media (max-width:640px){
+  .banner::before{opacity:.32}
+}
