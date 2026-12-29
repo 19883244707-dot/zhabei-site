@@ -56,6 +56,25 @@
       try { return new Date(v).toLocaleDateString('zh-CN'); } catch (e) { return ''; }
     }
 
+    // 打卡与积分状态渲染
+    function applyCheckin(st) {
+      st = st || {};
+      var total = $('ciTotal'), streak = $('ciStreak'), days = $('ciDays'), btn = $('btnCheckIn');
+      if (total) total.textContent = st.total || 0;
+      if (streak) streak.textContent = st.streak || 0;
+      if (days) days.textContent = st.total_days || 0;
+      var done = !!st.checked_today;
+      if (btn) { btn.disabled = done; btn.textContent = done ? '今日已打卡' : '今日打卡 +10'; }
+    }
+
+    function renderCheckin() {
+      var tip = $('ciMsg');
+      A.getCheckinStatus().then(function (r) {
+        if (r.ok) applyCheckin(r.status);
+        else if (tip) tip.textContent = r.error || '';
+      });
+    }
+
     async function renderPasskeys() {
       var box = $('pfPasskeyBox'), list = $('pfPasskeyList'), addBtn = $('btnAddPasskey');
       if (!list) return;
@@ -117,6 +136,7 @@
       renderAvatars();
       renderFavs();
       renderPasskeys();
+      renderCheckin();
     }
 
     function renderAvatars() {
@@ -309,6 +329,19 @@
         if (!r.ok) { tip.textContent = r.error || '保存失败'; return; }
         tip.textContent = ''; render();
       } catch (e) { tip.textContent = '网络或服务暂时不可用，请检查网络后重试'; }
+    });
+
+    // 每日打卡
+    var btnCheckIn = $('btnCheckIn');
+    if (btnCheckIn) btnCheckIn.addEventListener('click', async function () {
+      var tip = $('ciMsg');
+      btnCheckIn.disabled = true;
+      try {
+        var r = await A.checkIn();
+        if (!r.ok) { if (tip) tip.textContent = r.error || '打卡失败'; btnCheckIn.disabled = false; return; }
+        applyCheckin(r.status);
+        if (tip) tip.textContent = '打卡成功，积分 +' + (r.status.points || 10);
+      } catch (e) { if (tip) tip.textContent = '网络或服务暂时不可用，请稍后重试'; btnCheckIn.disabled = false; }
     });
 
     // 修改密码

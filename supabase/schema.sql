@@ -122,6 +122,104 @@ grant select on public.favorites to anon, authenticated;
 grant select, insert, delete on public.favorites to authenticated;
 grant usage, select on sequence public.favorites_id_seq to anon, authenticated;
 
+-- 9) 每日打卡表（每日一次，服务端判定是否重复、结算积分与连续天数）
+--   · 前端不开放 insert/delete，写入与统计全部经下方 SECURITY DEFINER RPC 完成；
+--   · 日期与连续天数由数据库按 Asia/Shanghai 时区计算，前端无法改本地时间刷分；
+--   · 唯一约束 (user_id, check_date) 兜底，防止同一日重复打卡。
+create table if not exists public.checkins (
+  id          bigserial primary key,
+  user_id     uuid not null references auth.users(id) on delete cascade,
+  check_date  date not null,
+  points      integer not null default 10,
+  created_at  timestamptz not null default now(),
+  unique (user_id, check_date)
+);
+
+create index if not exists checkins_user_id_idx on public.checkins(user_id);
+
+alter table public.checkins enable row level security;
+
+drop policy if exists "checkins_select_self" on public.checkins;
+create policy "checkins_select_self" on public.checkins
+  for select using (auth.uid() = user_id);
+
+-- 连续打卡天数：以最近一次打卡日期为锚点，向前逐日连续计数（今天未打也不断在昨天）
+-- 返回字段：checked_today 今日是否已打、points 本次得分、total 累计积分、streak 连续天数、total_days 累计打卡天数
+create or replace function public.check_in_today()
+returns jsonb
+language plpgsql
+security definer set search_path = public
+as $$
+declare
+  uid uuid := auth.uid();
+  today date := (now() at time zone 'Asia/Shanghai')::date;
+  rec record;
+  total int; streak int; days int; today_points int; checked bool;
+begin
+  if uid is null then raise exception 'not authenticated'; end if;
+
+  select into checked, today_points points from public.checkins
+    where user_id = uid and check_date = today;
+  if not found then
+    insert into public.checkins (user_id, check_date, points)
+    values (uid, today, 10)
+    returning points into today_points;
+    checked := true;
+  end if;
+
+  select coalesce(sum(points), 0), count(*) into total, days from public.checkins where user_id = uid;
+
+  with ordered as (
+    select check_date, row_number() over (order by check_date desc) rn
+    from public.checkins where user_id = uid
+  ),
+  latest as (select max(check_date) mx from ordered)
+  select count(*) into streak from ordered, latest
+    where check_date = latest.mx - (ordered.rn - 1);
+
+  return jsonb_build_object(
+    'checked_today', checked,
+    'points', today_points,
+    'total', total,
+    'streak', streak,
+    'total_days', days
+  );
+end;
+$$;
+
+-- 只读查询当前打卡与积分状态（打开个人中心时调用）
+create or replace function public.get_checkin_status()
+returns jsonb
+language plpgsql
+security definer set search_path = public
+as $$
+declare
+  uid uuid := auth.uid();
+  today date := (now() at time zone 'Asia/Shanghai')::date;
+  total int; streak int; days int; checked bool;
+begin
+  if uid is null then raise exception 'not authenticated'; end if;
+  select exists(select 1 from public.checkins where user_id = uid and check_date = today) into checked;
+  select coalesce(sum(points), 0), count(*) into total, days from public.checkins where user_id = uid;
+  with ordered as (
+    select check_date, row_number() over (order by check_date desc) rn
+    from public.checkins where user_id = uid
+  ),
+  latest as (select max(check_date) mx from ordered)
+  select count(*) into streak from ordered, latest
+    where check_date = latest.mx - (ordered.rn - 1);
+  return jsonb_build_object('checked_today', checked, 'total', total, 'streak', streak, 'total_days', days);
+end;
+$$;
+
+revoke all on function public.check_in_today() from public, anon;
+revoke all on function public.get_checkin_status() from public, anon;
+grant execute on function public.check_in_today() to authenticated;
+grant execute on function public.get_checkin_status() to authenticated;
+
+grant select on public.checkins to anon, authenticated;
+grant usage, select on sequence public.checkins_id_seq to anon, authenticated;
+
 -- =====================================================================
 -- 控制台额外配置（无需 SQL，在 Auth 设置页操作）：
 --   · 关闭 “Confirm email / 邮箱确认”：允许注册后直接登录，无需点击邮件链接。

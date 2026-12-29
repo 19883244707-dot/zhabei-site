@@ -28,6 +28,8 @@
       resetPassword: function () { return Promise.resolve({ ok: false, error: '账号服务未配置' }); },
       updatePassword: function () { return Promise.resolve({ ok: false, error: '账号服务未配置' }); },
       signOut: function () { return Promise.resolve({ ok: true }); },
+      getCheckinStatus: function () { return Promise.resolve({ ok: false, status: {} }); },
+      checkIn: function () { return Promise.resolve({ ok: false, status: {} }); },
       syncFavorites: function (local) { return Promise.resolve(local || []); },
       isRecovery: function () { return false; },
       onRecovery: function (cb) {},
@@ -380,6 +382,30 @@
     }
   }
 
+  // 读取打卡与积分状态：累计积分、连续天数、累计打卡天数、今日是否已打
+  async function getCheckinStatus() {
+    if (!client || !user) return { ok: false, error: '未登录' };
+    try {
+      var { data, error } = await client.rpc('get_checkin_status');
+      if (error) return { ok: false, error: error.message };
+      return { ok: true, status: data || {} };
+    } catch (e) {
+      return { ok: false, error: NET_ERR };
+    }
+  }
+
+  // 今日打卡：服务端判定当日是否重复并结算积分，返回最新状态
+  async function checkIn() {
+    if (!client || !user) return { ok: false, error: '未登录' };
+    try {
+      var { data, error } = await client.rpc('check_in_today');
+      if (error) return { ok: false, error: error.message };
+      return { ok: true, status: data || {} };
+    } catch (e) {
+      return { ok: false, error: NET_ERR };
+    }
+  }
+
   // 收藏云端同步。prune=false（首次登录）：只合并，把云端与本机取并集，避免新设备清空旧收藏；
   // prune=true（本机收藏切换后）：以本机清单为准，移除云端已被取消的项。未登录原样返回。
   async function syncFavorites(localNames, prune) {
@@ -439,6 +465,8 @@
     updateAvatar: updateAvatar,
     updatePassword: updatePassword,
     deleteAccount: deleteAccount,
+    getCheckinStatus: getCheckinStatus,
+    checkIn: checkIn,
     syncFavorites: syncFavorites,
     isRecovery: function () { return !!recovery && !!user; },
     onRecovery: function (cb) {
