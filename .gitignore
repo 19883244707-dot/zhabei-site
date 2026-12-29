@@ -4,3 +4,5 @@ __pycache__/
 *.bak2
 shot_*.png
 node_modules/
+oneline/
+online.zip
