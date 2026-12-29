@@ -142,6 +142,13 @@
 
   <article class="doc">
     <div class="log-item">
+      <div class="log-head"><span class="log-ver">v2.26 · 登录/注册稳定性加固</span><span class="log-date">2026-12-29</span></div>
+      <ul>
+        <li>加固登录、注册、改昵称与退出的异常兜底：网络或服务暂时不可用时给出明确提示，不再停留在“登录中/注册中”；提交按钮防重复点击，操作完成后自动复位。</li>
+        <li>Supabase SDK 改为页面加载期静态引入，减少异步加载失败导致的入口不可用，并保留动态加载兜底；未改动站点品牌、主体名称、页面样式与其他静态内容。</li>
+      </ul>
+    </div>
+    <div class="log-item">
       <div class="log-head"><span class="log-ver">v2.25 · 可选账号与收藏云端同步</span><span class="log-date">2026-12-29</span></div>
       <ul>
         <li>新增可选账号功能：支持用户名 + 密码注册与登录，可填写昵称；不注册、不登录也可完整浏览全部村情内容。账号认证与资料、收藏数据接入开源 BaaS 平台 Supabase，按行级安全策略隔离，仅本人可读写自己的资料与收藏。</li>
@@ -418,9 +425,10 @@
 </div>
 <script src="assets/lozad.min.js"></script>
 <script src="assets/ai.js"></script>
-<script src="assets/zb-auth.config.js?v=225"></script>
-<script src="assets/zb-auth.js?v=225"></script>
+<script src="assets/supabase.min.js?v=226"></script>
+<script src="assets/zb-auth.config.js?v=226"></script>
+<script src="assets/zb-auth.js?v=226"></script>
 <script src="assets/site.js"></script>
-<script src="assets/zb-auth.ui.js?v=225"></script>
+<script src="assets/zb-auth.ui.js?v=226"></script>
 </body>
 </html>

@@ -58,9 +58,12 @@
   }
 
   function init() {
-    loadScript('assets/supabase.min.js?v=225')
+    var boot = window.supabase ? Promise.resolve(window.supabase) : loadScript('assets/supabase.min.js?v=226').then(function () {
+      if (!window.supabase) throw new Error('sdk_missing');
+      return window.supabase;
+    });
+    boot
       .then(function () {
-        if (!window.supabase) throw new Error('sdk_missing');
         client = window.supabase.createClient(BASE_URL, ANON_KEY);
         client.auth.onAuthStateChange(function (_ev, session) {
           user = (session && session.user) || null;
@@ -77,36 +80,46 @@
       .catch(function () { ready = true; notify(); });
   }
 
+  var NET_ERR = '网络或服务暂时不可用，请检查网络后重试';
+
   // 注册：用户名 + 密码 + 昵称
   async function signUp(username, password, nickname) {
     if (!client) return { ok: false, error: '账号服务初始化中，请稍后重试' };
-    var meta = { username: String(username || '').trim(), nickname: String(nickname || '').trim() };
-    var { data, error } = await client.auth.signUp({
-      email: pseudoEmail(username),
-      password: password,
-      options: { data: meta }
-    });
-    if (error) return { ok: false, error: error.message };
-    // 若后台开启了邮箱确认，data.session 可能为空，需提示用户
-    if (!data.session) return { ok: true, pendingConfirm: true };
-    user = data.user || null;
-    await upsertProfile();
-    await loadProfile();
-    return { ok: true };
+    try {
+      var meta = { username: String(username || '').trim(), nickname: String(nickname || '').trim() };
+      var { data, error } = await client.auth.signUp({
+        email: pseudoEmail(username),
+        password: password,
+        options: { data: meta }
+      });
+      if (error) return { ok: false, error: error.message };
+      // 若后台开启了邮箱确认，data.session 可能为空，需提示用户
+      if (!data.session) return { ok: true, pendingConfirm: true };
+      user = data.user || null;
+      await upsertProfile();
+      await loadProfile();
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: NET_ERR };
+    }
   }
 
   // 登录：用户名 + 密码
   async function signIn(username, password) {
     if (!client) return { ok: false, error: '账号服务初始化中，请稍后重试' };
-    var { data, error } = await client.auth.signInWithPassword({
-      email: pseudoEmail(username),
-      password: password
-    });
-    if (error) return { ok: false, error: error.message };
-    user = (data && data.user) || null;
-    await upsertProfile();
-    await loadProfile();
-    return { ok: true };
+    try {
+      var { data, error } = await client.auth.signInWithPassword({
+        email: pseudoEmail(username),
+        password: password
+      });
+      if (error) return { ok: false, error: error.message };
+      user = (data && data.user) || null;
+      await upsertProfile();
+      await loadProfile();
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: NET_ERR };
+    }
   }
 
   async function signOut() {
@@ -118,12 +131,14 @@
 
   async function upsertProfile() {
     if (!client || !user) return;
-    var meta = user.user_metadata || {};
-    await client.from('profiles').upsert({
-      id: user.id,
-      username: String(meta.username || '').trim(),
-      nickname: String(meta.nickname || '').trim()
-    }, { onConflict: 'id' });
+    try {
+      var meta = user.user_metadata || {};
+      await client.from('profiles').upsert({
+        id: user.id,
+        username: String(meta.username || '').trim(),
+        nickname: String(meta.nickname || '').trim()
+      }, { onConflict: 'id' });
+    } catch (e) {}
   }
 
   // 从 profiles 表回读昵称/用户名，覆盖本地会话元数据，避免改昵称或刷新后显示旧值
@@ -145,12 +160,16 @@
   async function updateNickname(nickname) {
     if (!client || !user) return { ok: false, error: '未登录' };
     var nick = String(nickname || '').trim();
-    var { error } = await client.from('profiles').upsert({
-      id: user.id,
-      username: String((user.user_metadata || {}).username || '').trim(),
-      nickname: nick
-    }, { onConflict: 'id' });
-    if (error) return { ok: false, error: error.message };
+    try {
+      var { error } = await client.from('profiles').upsert({
+        id: user.id,
+        username: String((user.user_metadata || {}).username || '').trim(),
+        nickname: nick
+      }, { onConflict: 'id' });
+      if (error) return { ok: false, error: error.message };
+    } catch (e) {
+      return { ok: false, error: NET_ERR };
+    }
     try { user.user_metadata = Object.assign({}, user.user_metadata, { nickname: nick }); } catch (e) {}
     return { ok: true };
   }

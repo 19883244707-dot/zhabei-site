@@ -139,23 +139,31 @@
     $('btnLogin').addEventListener('click', async function () {
       var name = $('lgUser').value.trim(), pwd = $('lgPwd').value;
       if (!name || !pwd) { msg('请填写用户名和密码'); return; }
+      var btn = $('btnLogin'); btn.disabled = true;
       msg('登录中…');
-      var r = await A.signIn(name, pwd);
-      if (!r.ok) { msg(r.error || '登录失败'); return; }
-      await A.syncFavorites(localFavs());
-      msg(''); render();
+      try {
+        var r = await A.signIn(name, pwd);
+        if (!r.ok) { msg(r.error || '登录失败'); return; }
+        await A.syncFavorites(localFavs());
+        msg(''); render();
+      } catch (e) { msg('网络或服务暂时不可用，请检查网络后重试'); }
+      finally { btn.disabled = false; }
     });
 
     $('btnSignup').addEventListener('click', async function () {
       var name = $('sgUser').value.trim(), nick = $('sgNick').value.trim(), pwd = $('sgPwd').value;
       if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) { msg('用户名需为 3–20 位字母、数字或下划线', $('authMsg2')); return; }
       if (pwd.length < 6) { msg('密码至少 6 位', $('authMsg2')); return; }
+      var btn = $('btnSignup'); btn.disabled = true;
       msg('注册中…', $('authMsg2'));
-      var r = await A.signUp(name, pwd, nick);
-      if (!r.ok) { msg(r.error || '注册失败', $('authMsg2')); return; }
-      if (r.pendingConfirm) { msg('注册成功，请按提示完成邮箱确认后再登录', $('authMsg2')); return; }
-      await A.syncFavorites(localFavs());
-      msg('', $('authMsg2')); render();
+      try {
+        var r = await A.signUp(name, pwd, nick);
+        if (!r.ok) { msg(r.error || '注册失败', $('authMsg2')); return; }
+        if (r.pendingConfirm) { msg('注册成功，请按提示完成邮箱确认后再登录', $('authMsg2')); return; }
+        await A.syncFavorites(localFavs());
+        msg('', $('authMsg2')); render();
+      } catch (e) { msg('网络或服务暂时不可用，请检查网络后重试', $('authMsg2')); }
+      finally { btn.disabled = false; }
     });
 
     $('btnSaveNick').addEventListener('click', async function () {
@@ -164,14 +172,16 @@
       if (!nick) { tip.textContent = '昵称不能为空'; return; }
       if (nick.length > 20) { tip.textContent = '昵称不超过 20 字'; return; }
       tip.textContent = '保存中…';
-      var r = await A.updateNickname(nick);
-      if (!r.ok) { tip.textContent = r.error || '保存失败'; return; }
-      tip.textContent = '';
-      render();
+      try {
+        var r = await A.updateNickname(nick);
+        if (!r.ok) { tip.textContent = r.error || '保存失败'; return; }
+        tip.textContent = '';
+        render();
+      } catch (e) { tip.textContent = '网络或服务暂时不可用，请检查网络后重试'; }
     });
 
     $('btnLogout').addEventListener('click', async function () {
-      await A.signOut();
+      try { await A.signOut(); } catch (e) {}
       render(); close();
     });
 
