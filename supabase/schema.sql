@@ -158,9 +158,11 @@ declare
 begin
   if uid is null then raise exception 'not authenticated'; end if;
 
-  select into checked, today_points points from public.checkins
+  select points into today_points from public.checkins
     where user_id = uid and check_date = today;
-  if not found then
+  if found then
+    checked := true;
+  else
     insert into public.checkins (user_id, check_date, points)
     values (uid, today, 10)
     returning points into today_points;
@@ -175,7 +177,7 @@ begin
   ),
   latest as (select max(check_date) mx from ordered)
   select count(*) into streak from ordered, latest
-    where check_date = latest.mx - (ordered.rn - 1);
+    where check_date = latest.mx - (ordered.rn::integer - 1);
 
   return jsonb_build_object(
     'checked_today', checked,
@@ -207,7 +209,7 @@ begin
   ),
   latest as (select max(check_date) mx from ordered)
   select count(*) into streak from ordered, latest
-    where check_date = latest.mx - (ordered.rn - 1);
+    where check_date = latest.mx - (ordered.rn::integer - 1);
   return jsonb_build_object('checked_today', checked, 'total', total, 'streak', streak, 'total_days', days);
 end;
 $$;

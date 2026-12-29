@@ -67,10 +67,11 @@
       if (btn) { btn.disabled = done; btn.textContent = done ? '今日已打卡' : '今日打卡 +10'; }
     }
 
-    function renderCheckin() {
+    function renderCheckin(retry) {
       var tip = $('ciMsg');
       A.getCheckinStatus().then(function (r) {
-        if (r.ok) applyCheckin(r.status);
+        if (r.ok) { applyCheckin(r.status); if (tip) tip.textContent = ''; }
+        else if (!retry) setTimeout(function () { renderCheckin(true); }, 1200);
         else if (tip) tip.textContent = r.error || '';
       });
     }
