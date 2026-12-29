@@ -9,6 +9,9 @@
     try { return JSON.parse(localStorage.getItem('zb_favorites') || '[]'); } catch (e) { return []; }
   }
 
+  // 内置可选头像（emoji）；空 key 表示使用昵称首字徽章
+  var AVATARS = ['🌾', '🌳', '🌊', '🏞️', '⚡', '🐦', '🌻', '🍂', '🏔️', '🚣'];
+
   function ready() {
     var A = window.ZB_AUTH;
     var app = document.getElementById('authApp');
@@ -46,11 +49,45 @@
       var meta = u.user_metadata || {};
       $('pfName').textContent = nick;
       $('pfUser').textContent = meta.username ? '用户名：' + meta.username : '';
+      var avKey = A.getAvatar() || '';
       var av = $('pfAvatar');
-      if (av) av.textContent = (nick || '闸').charAt(0);
+      if (av) {
+        av.textContent = avKey || (nick || '闸').charAt(0);
+        av.classList.toggle('is-emoji', !!avKey);
+      }
       var nickInput = $('pfNick');
       if (nickInput && document.activeElement !== nickInput) nickInput.value = meta.nickname || '';
+      renderAvatars();
       renderFavs();
+    }
+
+    function renderAvatars() {
+      var box = $('pfAvatarList');
+      if (!box) return;
+      box.innerHTML = '';
+      var cur = A.getAvatar() || '';
+      AVATARS.forEach(function (em) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'av-item' + (em === cur ? ' active' : '');
+        b.textContent = em;
+        b.addEventListener('click', function () { pickAvatar(em); });
+        box.appendChild(b);
+      });
+      var d = document.createElement('button');
+      d.type = 'button';
+      d.className = 'av-item' + (!cur ? ' active' : '');
+      d.textContent = '字';
+      d.addEventListener('click', function () { pickAvatar(''); });
+      box.appendChild(d);
+    }
+
+    async function pickAvatar(key) {
+      var tip = $('pfAvatarMsg');
+      var r = await A.updateAvatar(key);
+      if (!r.ok) { if (tip) tip.textContent = r.error || '头像更新失败'; return; }
+      if (tip) tip.textContent = '头像已更新';
+      showProfile();
     }
 
     function render() {

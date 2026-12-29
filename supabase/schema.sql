@@ -15,6 +15,8 @@ create table if not exists public.profiles (
   nickname    text,
   created_at  timestamptz not null default now()
 );
+-- 头像（avatar）为站点内置 emoji 选择，存于 Supabase Auth 用户元数据（user_metadata.avatar），
+-- 不落在本表；未选择时前端按昵称首字生成徽章。本站不上传、不收集用户图片。
 
 -- 2) 云端收藏表（登录用户的心愿地标，一用户一名单条）
 create table if not exists public.favorites (

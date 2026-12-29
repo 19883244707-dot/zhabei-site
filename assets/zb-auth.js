@@ -174,6 +174,20 @@
     return { ok: true };
   }
 
+  // 更新头像（预置头像 key，存 Auth 元数据；不上传图片），同时写回本地用户元数据
+  async function updateAvatar(avatar) {
+    if (!client || !user) return { ok: false, error: '未登录' };
+    var key = String(avatar || '');
+    try {
+      var { error } = await client.auth.updateUser({ data: { avatar: key } });
+      if (error) return { ok: false, error: error.message };
+    } catch (e) {
+      return { ok: false, error: NET_ERR };
+    }
+    try { user.user_metadata = Object.assign({}, user.user_metadata, { avatar: key }); } catch (e) {}
+    return { ok: true };
+  }
+
   // 收藏云端同步。prune=false（首次登录）：只合并，把云端与本机取并集，避免新设备清空旧收藏；
   // prune=true（本机收藏切换后）：以本机清单为准，移除云端已被取消的项。未登录原样返回。
   async function syncFavorites(localNames, prune) {
@@ -213,10 +227,15 @@
       var m = user.user_metadata || {};
       return m.nickname || m.username || '';
     },
+    getAvatar: function () {
+      if (!user) return '';
+      return (user.user_metadata || {}).avatar || '';
+    },
     signUp: signUp,
     signIn: signIn,
     signOut: signOut,
     updateNickname: updateNickname,
+    updateAvatar: updateAvatar,
     syncFavorites: syncFavorites,
     onReady: function (cb) {
       if (ready) { if (typeof cb === 'function') cb(user); }

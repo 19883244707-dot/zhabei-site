@@ -29,7 +29,8 @@
 
     function render() {
       if (A.isLoggedIn) {
-        badge.textContent = A.getNickname() || '个人中心';
+        var av = A.getAvatar ? A.getAvatar() : '';
+        badge.textContent = (av ? av + ' ' : '') + (A.getNickname() || '个人中心');
         badge.classList.add('on');
       } else {
         badge.textContent = '登录 / 注册';

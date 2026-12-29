@@ -80,6 +80,11 @@
   .profile-head .sub{font-size:12.5px;color:var(--ink-soft)}
   .profile-list{list-style:none;margin:10px 0 0;padding:0}
   .profile-list li{padding:8px 0;border-top:1px dashed var(--line);font-size:13.5px}
+  .avatar-grid{display:flex;flex-wrap:wrap;gap:10px}
+  .av-item{width:42px;height:42px;border:1px solid var(--line);background:#fff;border-radius:50%;font-size:20px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;color:var(--ink-soft)}
+  .av-item.active{border-color:var(--green);background:var(--green-soft);box-shadow:0 0 0 2px var(--green-soft)}
+  .avatar.is-emoji{background:var(--green-soft)}
+  .pf-msg{font-size:12.5px;color:var(--red);margin-top:6px;min-height:16px}
   .profile-actions{display:flex;gap:10px;margin-top:18px}
   .auth-ghost{flex:1;border:1px solid var(--green);background:#fff;color:var(--green);border-radius:12px;padding:10px;font-size:13px;cursor:pointer;font-family:inherit}
   .auth-ghost.solid{flex:1}
@@ -199,6 +204,11 @@
           <button class="auth-ghost solid" id="btnSaveNick" type="button">保存昵称</button>
           <span id="pfNickMsg" style="font-size:12.5px;color:var(--red)"></span>
         </div>
+        <div class="field" style="margin-top:16px">
+          <label>选择头像</label>
+          <div class="avatar-grid" id="pfAvatarList"></div>
+          <div class="pf-msg" id="pfAvatarMsg"></div>
+        </div>
         <div class="field" style="margin-top:16px;font-size:13px;color:var(--ink-soft)">我的心愿收藏（本机与云端同步）</div>
         <ul class="profile-list" id="authProfileList"></ul>
         <div class="profile-actions">
@@ -261,9 +271,9 @@
 </script>
 
 <script defer src="https://cn.vercount.one/js"></script>
-<script src="assets/supabase.min.js?v=227"></script>
-<script src="assets/zb-auth.config.js?v=227"></script>
-<script src="assets/zb-auth.js?v=227"></script>
-<script src="assets/zb-auth.page.js?v=227"></script>
+<script src="assets/supabase.min.js?v=228"></script>
+<script src="assets/zb-auth.config.js?v=228"></script>
+<script src="assets/zb-auth.js?v=228"></script>
+<script src="assets/zb-auth.page.js?v=228"></script>
 </body>
 </html>
