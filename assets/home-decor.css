@@ -1,0 +1,73 @@
+/* ============================================================
+ * 闸北村公益站 · 主页面（index）专属神话挂饰层（v2.49）
+ * 纯 CSS / 内联 SVG，仅作用于 body.home；不改变布局与交互。
+ * 挂饰一律定位在边缘角落，不遮挡标题、按钮与图片。
+ * ============================================================ */
+
+/* ---------- 页头：顶部淡金细线 ---------- */
+body.home .masthead{position:relative}
+body.home .masthead::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,transparent,rgba(232,201,138,.75),transparent);
+}
+
+/* ---------- 导航：底部鎏金云压边 ---------- */
+body.home .mainnav{position:relative}
+body.home .mainnav::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+  background:linear-gradient(90deg,#e8c98a,#9a6f22 30%,#9a6f22 70%,#e8c98a);
+  opacity:.8;
+}
+body.home .mainnav .in{position:relative}
+body.home .mainnav .in::before{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:14px;pointer-events:none;opacity:.18;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 14'%3E%3Cpath d='M6 10 Q6 4 16 6 Q18 2 26 5 Q34 2 38 6 Q50 4 50 10' fill='none' stroke='%23e8c98a' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:repeat-x;background-size:60px 14px;background-position:bottom left;
+}
+
+/* ---------- 首屏横幅：四角描金云结角饰 ---------- */
+body.home .banner{position:relative}
+body.home .banner::after{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.55;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23e8c98a' stroke-width='2' stroke-linecap='round' opacity='.7'%3E%3Cpath d='M16 56 Q12 34 36 36 Q38 16 56 24 Q70 18 66 38 Q78 44 66 56 Z'/%3E%3Ccircle cx='41' cy='40' r='4' fill='%23e8c98a' stroke='none' opacity='.5'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:left top,right top,left bottom,right bottom;
+  background-size:84px 84px;
+}
+
+/* ---------- 首屏标题：两侧垂坠金铃流苏 ---------- */
+body.home .cap{position:relative}
+body.home .cap::before,
+body.home .cap::after{
+  content:"";position:absolute;top:40px;width:34px;height:110px;pointer-events:none;opacity:.8;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 120'%3E%3Cg fill='none' stroke='%23e8c98a' stroke-linecap='round'%3E%3Cline x1='20' y1='0' x2='20' y2='34' stroke-width='1.6'/%3E%3Cpath d='M20 34 L30 46 L20 58 L10 46 Z' fill='%239a6f22' stroke='%23e8c98a' stroke-width='1.4'/%3E%3Cline x1='20' y1='58' x2='20' y2='70' stroke-width='1.4'/%3E%3Cpath d='M14 70 Q14 96 20 112 M20 70 L20 112 M26 70 Q26 96 20 112' stroke-width='1.2'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain;
+}
+body.home .cap::before{left:-16px}
+body.home .cap::after{right:-16px;transform:scaleX(-1)}
+
+/* ---------- 章节金印：四角小菱点 ---------- */
+body.home .sec-head .idx{position:relative}
+body.home .sec-head .idx::before,
+body.home .sec-head .idx::after{
+  content:"";position:absolute;width:5px;height:5px;border-radius:1px;background:#e8c98a;
+  transform:rotate(45deg);opacity:.9;
+}
+body.home .sec-head .idx::before{top:-3px;left:-3px}
+body.home .sec-head .idx::after{bottom:-3px;right:-3px}
+
+/* ---------- 页脚：顶部一排小金菱云结 ---------- */
+body.home footer{position:relative}
+body.home footer::after{
+  content:"";position:absolute;top:-1px;left:50%;transform:translateX(-50%);
+  width:min(420px,70%);height:12px;opacity:.6;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Crect x='9' y='3' width='6' height='6' transform='rotate(45 12 6)' fill='%23e8c98a' opacity='.85'/%3E%3C/svg%3E");
+  background-repeat:repeat-x;background-size:24px 12px;background-position:center;
+}
+
+/* ---------- 窄屏：隐藏两侧垂坠，角饰与菱点降透明度 ---------- */
+@media (max-width:640px){
+  body.home .cap::before,body.home .cap::after{display:none}
+  body.home .banner::after{opacity:.3}
+  body.home footer::after{gap:16px}
+}
