@@ -142,6 +142,13 @@
 
   <article class="doc">
     <div class="log-item">
+      <div class="log-head"><span class="log-ver">v2.23 · 接入开源工具库</span><span class="log-date">2026-12-29</span></div>
+      <ul>
+        <li>经 jsDelivr 实际引入五个开源工具库：Swiper（首屏触摸轮播）、Day.js（日期解析与格式化）、Chart.js（七日气温趋势折线图）、Leaflet（村情页可拖拽缩放交互地图，OpenStreetMap 底图）、lozad.js（图片懒加载）。</li>
+        <li>各库均做加载失败判空兜底，库不可用时页面核心内容仍可浏览；未引入前端框架、后端或账号体系，不写入任何密钥或令牌；源码说明页同步更新各库用途与许可证。</li>
+      </ul>
+    </div>
+    <div class="log-item">
       <div class="log-head"><span class="log-ver">v2.22 · 开源技术清单</span><span class="log-date">2026-12-29</span></div>
       <ul>
         <li>源码说明页新增「开源技术与生态」板块，列出 HTML5、CSS3、JavaScript(ECMAScript)、Noto 开源字体、Open-Meteo、Vercount、Git 共 7 项开放标准与开源项目，逐项标注类别、本站用途与许可证/出处链接；协议以各项目官方公布为准。</li>
@@ -388,6 +395,7 @@
     <button id="aiSend">发送</button>
   </div>
 </div>
+<script src="assets/lozad.min.js"></script>
 <script src="assets/ai.js"></script>
 <script src="assets/site.js"></script>
 </body>

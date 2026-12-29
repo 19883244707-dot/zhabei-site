@@ -25,6 +25,7 @@
 }
 </script>
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="assets/leaflet.css">
 <style>
   :root{
     --paper:#f5f7fa;
@@ -272,6 +273,15 @@
   .map-legend .row{display:flex;align-items:center;gap:10px}
   .dot{width:12px;height:12px;border-radius:50%;flex:none}
   .map-coord{margin-top:14px;font-size:13px;color:var(--gold)}
+  .leaflet-card{margin-top:22px;border:1px solid var(--line);border-radius:16px;padding:16px 16px 12px;background:var(--card)}
+  .leaflet-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+  .leaflet-head h3{font-size:16px;color:var(--green)}
+  .leaflet-head span{font-size:12.5px;color:var(--ink-soft)}
+  #zbLeaflet{height:340px;border-radius:12px;overflow:hidden;z-index:1}
+  .leaflet-note{font-size:12px;color:var(--ink-soft);margin-top:8px}
+  .leaflet-popup-content{font-family:"Noto Sans SC",sans-serif;font-size:13px}
+  .zb-marker{background:transparent;border:none}
+  .zb-dot{display:block;width:16px;height:16px;border-radius:50%;background:#CA2444;border:3px solid #f7f5f0;box-shadow:0 1px 6px rgba(0,0,0,.35)}
 
   /* 图片画廊 */
   .landmark-gallery{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
@@ -495,6 +505,7 @@
 </style>
 </head>
 <body>
+<script src="assets/leaflet.js"></script>
 <div id="progress" aria-hidden="true"></div>
 
 <div class="topbar">
@@ -757,6 +768,11 @@
         </div>
       </div>
     </div>
+    <div class="leaflet-card">
+      <div class="leaflet-head"><h3>交互地图</h3><span>可拖拽、缩放；点位为五龙口片区参照位置</span></div>
+      <div id="zbLeaflet" aria-label="闸北村五龙口片区交互地图"></div>
+      <p class="leaflet-note">底图 © OpenStreetMap 贡献者；参照坐标 119.3254°E，34.1257°N，仅供村情公益介绍。</p>
+    </div>
   </section>
 
   <!-- 村域地标 -->
@@ -765,10 +781,10 @@
     <div class="card">
       <div class="landmark">
         <div class="landmark-gallery">
-          <figure class="main"><img src="assets/g1_paifang.jpg" alt="公园牌坊晚霞"></figure>
+          <figure class="main"><img src="assets/g1_paifang.jpg" alt="公园牌坊晚霞" data-src="assets/g1_paifang.jpg"></figure>
           <div class="side">
-            <figure><img src="assets/g2_niaokan.jpg" alt="公园鸟瞰"></figure>
-            <figure><img src="assets/g3_shanmen.jpg" alt="公园山门"></figure>
+            <figure><img src="assets/g2_niaokan.jpg" alt="公园鸟瞰" data-src="assets/g2_niaokan.jpg"></figure>
+            <figure><img src="assets/g3_shanmen.jpg" alt="公园山门" data-src="assets/g3_shanmen.jpg"></figure>
           </div>
         </div>
         <div>
@@ -797,23 +813,23 @@
     <div class="sec-head"><span class="idx">陆</span><h2>片区风貌</h2><span class="en">SCENERY</span></div>
     <div class="gallery-grid">
       <figure class="wide">
-        <img src="assets/g5_shidi.jpg" alt="五龙口生态湿地河网">
+        <img src="assets/g5_shidi.jpg" alt="五龙口生态湿地河网" data-src="assets/g5_shidi.jpg">
         <figcaption><b>五龙口生态湿地</b>武障河、南盐河等五河交汇片区，河网纵横、芦滩相映。</figcaption>
       </figure>
       <figure class="wide">
-        <img src="assets/g6_hewang.jpg" alt="五龙口河网航拍">
+        <img src="assets/g6_hewang.jpg" alt="五龙口河网航拍" data-src="assets/g6_hewang.jpg">
         <figcaption><b>五河汇流处</b>本村北境水网，灌溉与排涝相依，为平原水乡地貌。</figcaption>
       </figure>
       <figure>
-        <img src="assets/g4_louge.jpg" alt="公园楼阁">
+        <img src="assets/g4_louge.jpg" alt="公园楼阁" data-src="assets/g4_louge.jpg">
         <figcaption><b>公园楼阁</b>仿唐古建筑群，临水而筑。</figcaption>
       </figure>
       <figure>
-        <img src="assets/g7_chengqu.jpg" alt="新安镇城区一角">
+        <img src="assets/g7_chengqu.jpg" alt="新安镇城区一角" data-src="assets/g7_chengqu.jpg">
         <figcaption><b>新安镇城区</b>本村南接县城，城郊平原聚落相连。</figcaption>
       </figure>
       <figure>
-        <img src="assets/g8_hejing.jpg" alt="灌南县城河景">
+        <img src="assets/g8_hejing.jpg" alt="灌南县城河景" data-src="assets/g8_hejing.jpg">
         <figcaption><b>县城河景</b>县城傍河而兴，水道连通南北。</figcaption>
       </figure>
     </div>
@@ -1303,8 +1319,22 @@
       })
       .catch(fail);
   })();
+
+  // 交互地图（Leaflet 开源库；库缺失或底图不可达时保留示意图与外部地图链接）
+  (function(){
+    var box=document.getElementById('zbLeaflet');
+    if(!box||!window.L) return;
+    var LAT=34.1257, LON=119.3254;
+    var map=L.map(box,{center:[LAT,LON],zoom:14,scrollWheelZoom:false,attributionControl:true});
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+    var icon=L.divIcon({className:'zb-marker',html:'<span class="zb-dot"></span>',iconSize:[18,18],iconAnchor:[9,9]});
+    L.marker([LAT,LON],{icon:icon}).addTo(map)
+      .bindPopup('闸北村 · 五龙口片区<br>二郎神文化遗迹公园坐落本村境内');
+    window.addEventListener('load',function(){ map.invalidateSize(); });
+  })();
 </script>
 <script defer src="https://cn.vercount.one/js"></script>
+<script src="assets/lozad.min.js"></script>
 <script src="assets/ai.js"></script>
 <script src="assets/site.js"></script>
 </body>

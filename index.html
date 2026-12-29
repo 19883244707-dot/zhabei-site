@@ -41,6 +41,7 @@
 }
 </script>
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="assets/swiper-bundle.min.css">
 <style>
   :root{
     --paper:#f5f7fa; --card:#ffffff; --ink:#1f2d3d; --ink-soft:#5a6b7b;
@@ -84,7 +85,13 @@
   .banner{position:relative;overflow:hidden;background:#013f73}
   .banner .slide{position:absolute;inset:0;opacity:0;transition:opacity .8s ease}
   .banner .slide.on{opacity:1}
-  .banner .slide img{width:100%;height:100%;object-fit:cover}
+  .banner .slide img,.banner .swiper-slide img{width:100%;height:100%;object-fit:cover}
+  .banner .swiper-slide{position:relative;overflow:hidden}
+  .banner .swiper-button-prev,.banner .swiper-button-next{background:rgba(1,50,90,.35)}
+  .banner .swiper-button-prev::after,.banner .swiper-button-next::after{content:"";display:none}
+  .banner .swiper-pagination{bottom:22px;right:24px;left:auto}
+  .banner .swiper-pagination-bullet{width:9px;height:9px;background:rgba(255,255,255,.45);opacity:1}
+  .banner .swiper-pagination-bullet-active{background:#fff}
   .banner .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(1,50,90,.30) 0%,rgba(1,50,90,.72) 100%)}
   .banner .cap{position:relative;max-width:1080px;margin:0 auto;padding:74px 20px 60px;z-index:2}
   .banner .crumb{color:#cfe0f0;font-size:14px;letter-spacing:1px;margin-bottom:14px}
@@ -172,6 +179,8 @@
   .wx .day{font-size:12.5px;text-align:center;min-width:48px;flex:none}
   .wx .day .d{color:#cfe0f0}.wx .day .di{font-size:16px;margin:2px 0}
   .wx .src{font-size:11px;color:#bcdcf0;margin-top:10px}
+  .wx-chart{margin-top:12px;background:rgba(255,255,255,.12);border-radius:10px;padding:10px 10px 4px}
+  .wx-chart canvas{width:100%;height:120px;display:block}
 
   /* ===== 服务入口 ===== */
   .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:26px}
@@ -486,6 +495,9 @@
 </style>
 </head>
 <body>
+<script src="assets/dayjs.min.js"></script>
+<script src="assets/swiper-bundle.min.js"></script>
+<script src="assets/chart.umd.min.js"></script>
 <div id="progress" aria-hidden="true"></div>
 
 <div class="topbar">
@@ -547,21 +559,23 @@
   </div>
 </nav>
 
-<!-- 首屏轮播 -->
-<div class="banner" id="banner">
-  <div class="slide on"><img src="assets/g1_paifang.jpg" alt="二郎神文化遗迹公园牌坊晚霞"></div>
-  <div class="slide"><img src="assets/g5_shidi.jpg" alt="五龙口生态湿地河网"></div>
-  <div class="slide"><img src="assets/g6_hewang.jpg" alt="五龙口河网航拍"></div>
-  <div class="slide"><img src="assets/g2_niaokan.jpg" alt="公园鸟瞰"></div>
+<!-- 首屏轮播（Swiper 开源库，触摸滑动 / 自动播放 / 指示点） -->
+<div class="banner swiper" id="banner">
+  <div class="swiper-wrapper">
+    <div class="swiper-slide"><img src="assets/g1_paifang.jpg" alt="二郎神文化遗迹公园牌坊晚霞" data-src="assets/g1_paifang.jpg"></div>
+    <div class="swiper-slide"><img src="assets/g5_shidi.jpg" alt="五龙口生态湿地河网" data-src="assets/g5_shidi.jpg"></div>
+    <div class="swiper-slide"><img src="assets/g6_hewang.jpg" alt="五龙口河网航拍" data-src="assets/g6_hewang.jpg"></div>
+    <div class="swiper-slide"><img src="assets/g2_niaokan.jpg" alt="公园鸟瞰" data-src="assets/g2_niaokan.jpg"></div>
+  </div>
   <div class="veil"></div>
   <div class="cap">
     <div class="crumb">江苏省连云港市灌南县新安镇 · 闸北村</div>
     <h1>闸北村</h1>
     <p class="sub">村处武障河闸以北，因以为名。五龙口五河交汇片区，二郎神文化遗迹公园坐落本村境内，河网纵横、平原水乡。</p>
   </div>
-  <button class="ar prev" id="bnPrev" aria-label="上一张">‹</button>
-  <button class="ar next" id="bnNext" aria-label="下一张">›</button>
-  <div class="dots" id="bnDots"></div>
+  <button class="ar prev swiper-button-prev" id="bnPrev" aria-label="上一张">‹</button>
+  <button class="ar next swiper-button-next" id="bnNext" aria-label="下一张">›</button>
+  <div class="dots swiper-pagination" id="bnDots"></div>
 </div>
 
 <!-- 公园风光影像（Canvas 自研播放器，无原生控件、不跳全屏） -->
@@ -573,7 +587,7 @@
   </div>
   <div class="canvas-stage" id="parkStage">
     <canvas id="parkCanvas"></canvas>
-    <img class="canvas-poster" id="parkPoster" src="assets/g1_paifang.jpg" alt="二郎神文化遗迹公园">
+    <img class="canvas-poster" id="parkPoster" src="assets/g1_paifang.jpg" alt="二郎神文化遗迹公园" data-src="assets/g1_paifang.jpg">
     <button class="canvas-play" id="parkPlay" type="button" aria-label="播放">▶</button>
     <div class="canvas-ui" id="parkUi">
       <button id="parkToggle" type="button">暂停</button>
@@ -624,6 +638,7 @@
           <div class="days" id="wxDays"></div>
           <div class="life-index" id="lifeIndex" aria-label="生活指数"></div>
           <div class="hourly" id="hourly" aria-label="逐时降水"></div>
+          <div class="wx-chart"><canvas id="wxTempChart" aria-label="未来七日最高最低气温趋势"></canvas></div>
           <div class="aq-line" id="aqLine">逐小时降水与生活指数由 Open-Meteo 公开数据计算，仅供参考</div>
           <div class="src">数据来源：Open-Meteo 公开气象预报，坐标为五龙口片区参照位置，预报仅供参考</div>
         </div>
@@ -820,7 +835,7 @@
     <div class="lyg-grid">
       <a class="lyg-card reveal" href="village.html#landmark">
         <div class="lyg-thumb">
-          <img src="assets/g1_paifang.jpg" alt="灌南二郎神文化遗迹公园牌坊晚霞" loading="lazy">
+          <img src="assets/g1_paifang.jpg" alt="灌南二郎神文化遗迹公园牌坊晚霞" loading="lazy" data-src="assets/g1_paifang.jpg">
           <span class="lyg-badge">灌南 · 4A</span>
         </div>
         <div class="lyg-body">
@@ -831,7 +846,7 @@
       </a>
       <a class="lyg-card reveal" href="village.html#geo">
         <div class="lyg-thumb">
-          <img src="assets/g5_shidi.jpg" alt="灌南五龙口生态湿地河网" loading="lazy">
+          <img src="assets/g5_shidi.jpg" alt="灌南五龙口生态湿地河网" loading="lazy" data-src="assets/g5_shidi.jpg">
           <span class="lyg-badge">灌南</span>
         </div>
         <div class="lyg-body">
@@ -1141,18 +1156,17 @@
   const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }),{threshold:.12});
   document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 
-  // 首屏轮播
+  // 首屏轮播（Swiper 开源库；库加载失败时保持首图静态，不报错）
   (function(){
-    const slides=[...document.querySelectorAll('#banner .slide')], dots=document.getElementById('bnDots');
-    let cur=0, timer;
-    slides.forEach((_,i)=>{ const d=document.createElement('i'); if(i===0)d.className='on'; d.onclick=()=>{go(i);restart();}; dots.appendChild(d); });
-    const dotsEl=[...dots.children];
-    function go(i){ slides[cur].classList.remove('on'); dotsEl[cur].classList.remove('on'); cur=(i+slides.length)%slides.length; slides[cur].classList.add('on'); dotsEl[cur].classList.add('on'); }
-    function next(){ go(cur+1); } function prev(){ go(cur-1); }
-    function restart(){ clearInterval(timer); timer=setInterval(next,5000); }
-    document.getElementById('bnNext').onclick=()=>{next();restart();};
-    document.getElementById('bnPrev').onclick=()=>{prev();restart();};
-    restart();
+    if(!window.Swiper) return;
+    new Swiper('#banner', {
+      loop: true,
+      slidesPerView: 1,
+      speed: 600,
+      autoplay: { delay: 5000, disableOnInteraction: false },
+      pagination: { el: '#bnDots', clickable: true },
+      navigation: { prevEl: '#bnPrev', nextEl: '#bnNext' }
+    });
   })();
 
 
@@ -1162,6 +1176,13 @@
     var CODE={0:["晴","☀️"],1:["大部晴朗","🌤️"],2:["多云","⛅"],3:["阴","☁️"],45:["雾","🌫️"],48:["冻雾","🌫️"],51:["小毛毛雨","🌦️"],53:["毛毛雨","🌦️"],55:["大毛毛雨","🌧️"],56:["冻毛毛雨","🌧️"],57:["冻毛毛雨","🌧️"],61:["小雨","🌧️"],63:["中雨","🌧️"],65:["大雨","🌧️"],66:["冻雨","🌧️"],67:["冻雨","🌧️"],71:["小雪","🌨️"],73:["中雪","🌨️"],75:["大雪","❄️"],77:["雪粒","🌨️"],80:["小阵雨","🌦️"],81:["阵雨","🌧️"],82:["强阵雨","⛈️"],85:["阵雪","🌨️"],86:["强阵雪","❄️"],95:["雷暴","⛈️"],96:["雷暴冰雹","⛈️"],99:["雷暴冰雹","⛈️"]};
     function info(c){ return CODE[c]||["多云","⛅"]; }
     var wk=["周日","周一","周二","周三","周四","周五","周六"];
+    function dayLabel(t,i){
+      var day = window.dayjs ? dayjs(t).day() : new Date(t+"T00:00:00").getDay();
+      if(i===0) return "今天"; if(i===1) return "明天"; return wk[day];
+    }
+    function chartDate(t){
+      return window.dayjs ? dayjs(t).format("MM/DD") : t.slice(5);
+    }
     function el(id){return document.getElementById(id);}
     function fail(){ el('wxCond').textContent='天气暂不可用'; el('wxMeta').textContent='稍后可刷新重试'; }
     fetch("https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LON+"&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,precipitation_probability&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FShanghai&forecast_days=7")
@@ -1174,13 +1195,13 @@
         el('wxMeta').textContent="湿度 "+Math.round(cur.relative_humidity_2m)+"% · 风速 "+Math.round(cur.wind_speed_10m)+" km/h";
         var box=el('wxDays'); box.innerHTML='';
         d.daily.time.forEach(function(t,i){
-          var dd=new Date(t+"T00:00:00"), dw=i===0?"今天":(i===1?"明天":wk[dd.getDay()]);
+          var dw=dayLabel(t,i);
           var dwc=info(d.daily.weather_code[i]);
           var div=document.createElement('div'); div.className='day';
           div.innerHTML='<div class="d">'+dw+'</div><div class="di">'+dwc[1]+'</div><div class="tr">'+Math.round(d.daily.temperature_2m_min[i])+'° / '+Math.round(d.daily.temperature_2m_max[i])+'°</div>';
           box.appendChild(div);
         });
-        renderLife(cur); renderHourly(d);
+        renderLife(cur); renderHourly(d); renderChart(d);
       }).catch(fail);
 
     function lifeAdvice(t, humidity, wind, rainP){
@@ -1212,6 +1233,27 @@
         var hh=x.t.slice(11,16), w=info(x.code);
         return '<div class="hour"><div class="h-time">'+hh+'</div><div class="h-ico">'+w[1]+'</div><div class="h-pop">'+(Math.round(x.pop||0))+'%</div></div>';
       }).join("");
+    }
+    // 七日温度趋势（Chart.js 开源库；库缺失或渲染异常时隐藏图表，不影响天气卡片）
+    function renderChart(d){
+      var cv=el('wxTempChart'); if(!cv||!window.Chart) return;
+      var labels=d.daily.time.map(chartDate);
+      var hi=d.daily.temperature_2m_max.map(function(x){return Math.round(x);});
+      var lo=d.daily.temperature_2m_min.map(function(x){return Math.round(x);});
+      try{
+        if(cv._zbChart){ cv._zbChart.destroy(); }
+        cv._zbChart=new Chart(cv,{
+          type:'line',
+          data:{labels:labels,datasets:[
+            {label:'最高温',data:hi,borderColor:'#ffd27a',backgroundColor:'rgba(255,210,122,.18)',tension:.35,fill:true,pointRadius:3,borderWidth:2},
+            {label:'最低温',data:lo,borderColor:'#7ec8ff',backgroundColor:'rgba(126,200,255,.14)',tension:.35,fill:true,pointRadius:3,borderWidth:2}
+          ]},
+          options:{responsive:true,maintainAspectRatio:false,
+            plugins:{legend:{labels:{color:'#eaf3fb',boxWidth:10,font:{size:11}}}},
+            scales:{x:{ticks:{color:'#cfe0f0',font:{size:10}},grid:{display:false}},
+                    y:{ticks:{color:'#cfe0f0',font:{size:10}},grid:{color:'rgba(255,255,255,.12)'}}}}
+        });
+      }catch(e){ console.warn('温度趋势图渲染失败', e); }
     }
   })();
 
@@ -1504,6 +1546,7 @@
 })();
 </script>
 <script defer src="https://cn.vercount.one/js"></script>
+<script src="assets/lozad.min.js"></script>
 <script src="assets/ai.js"></script>
 <script src="assets/site.js"></script>
 </body>

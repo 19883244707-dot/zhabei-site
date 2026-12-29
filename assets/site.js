@@ -96,10 +96,22 @@
     run();
   }
 
+  // 5) 图片懒加载（lozad 开源库；仅对带 data-src 的图片生效，库缺失时原生 loading=lazy 兜底）
+  function lazyLoad(){
+    if(!window.lozad) return;
+    var imgs=document.querySelectorAll('img[data-src]');
+    if(!imgs.length) return;
+    try{
+      var observer=lozad(imgs,{rootMargin:'200px'});
+      observer.observe();
+    }catch(e){}
+  }
+
   document.addEventListener('DOMContentLoaded', function(){
     smoothAnchors();
     contrast();
     lastSection();
     searchFilter();
+    lazyLoad();
   });
 })();

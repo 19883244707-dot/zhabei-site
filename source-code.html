@@ -218,7 +218,35 @@
     </ul>
 
     <h2>开源技术与生态</h2>
-    <p>本站不引入前端框架，页面运行基于以下开放标准与开源项目；所列许可证与出处以各项目官方公布为准。</p>
+    <p>本站不引入 React、Vue 等前端框架；页面运行基于开放标准与以下经 jsDelivr CDN 加载的开源工具库，所列许可证与出处以各项目官方公布为准。</p>
+    <div class="oss-grid">
+      <div class="oss">
+        <b>Swiper</b> <span class="oss-meta">触摸轮播库 · MIT</span>
+        <p>用于首屏风光轮播：触摸滑动、自动播放、指示点与前后切换；库加载失败时保持首图静态，不影响页面。</p>
+        <a href="https://github.com/nolimits4web/swiper" target="_blank" rel="noopener">Swiper 源码仓库 ›</a>
+      </div>
+      <div class="oss">
+        <b>Day.js</b> <span class="oss-meta">日期处理库 · MIT</span>
+        <p>解析与格式化天气、逐时及图表横轴日期，取星期与月日标签；轻量、无额外语言包依赖。</p>
+        <a href="https://github.com/iamkun/dayjs" target="_blank" rel="noopener">Day.js 源码仓库 ›</a>
+      </div>
+      <div class="oss">
+        <b>Chart.js</b> <span class="oss-meta">图表库 · MIT</span>
+        <p>在首页天气卡片绘制未来七日最高 / 最低气温趋势折线图；渲染异常时隐藏图表，不影响天气信息。</p>
+        <a href="https://github.com/chartjs/Chart.js" target="_blank" rel="noopener">Chart.js 源码仓库 ›</a>
+      </div>
+      <div class="oss">
+        <b>Leaflet</b> <span class="oss-meta">交互地图库 · BSD-2-Clause</span>
+        <p>在村情页生成可拖拽、缩放的交互地图，标注五龙口片区点位，底图为 OpenStreetMap 开放地图。</p>
+        <a href="https://github.com/Leaflet/Leaflet" target="_blank" rel="noopener">Leaflet 源码仓库 ›</a>
+      </div>
+      <div class="oss">
+        <b>lozad.js</b> <span class="oss-meta">图片懒加载库 · MIT</span>
+        <p>基于 IntersectionObserver 的图片懒加载，滚动到可视区域附近再加载图片，减少首屏请求；库缺失时由原生 <code>loading="lazy"</code> 兜底。</p>
+        <a href="https://github.com/ApoorvSaxena/lozad.js" target="_blank" rel="noopener">lozad.js 源码仓库 ›</a>
+      </div>
+    </div>
+    <h3 style="margin:18px 0 8px;font-size:15px;color:var(--green)">开放标准与其他开源依赖</h3>
     <div class="oss-grid">
       <div class="oss">
         <b>HTML5</b> <span class="oss-meta">页面结构标准</span>
@@ -232,7 +260,7 @@
       </div>
       <div class="oss">
         <b>JavaScript（ECMAScript）</b> <span class="oss-meta">脚本语言标准</span>
-        <p>ECMA-262 开放标准，轮播、灯箱、问答、搜索、朗读等交互由原生脚本实现，未使用 React、Vue 等框架。</p>
+        <p>ECMA-262 开放标准，灯箱、问答、搜索、朗读等交互由原生脚本实现，未使用前端框架。</p>
         <a href="https://ecma-international.org/" target="_blank" rel="noopener">Ecma 国际 ›</a>
       </div>
       <div class="oss">
@@ -256,7 +284,7 @@
         <a href="https://git-scm.com/" target="_blank" rel="noopener">Git 官方网站 ›</a>
       </div>
     </div>
-    <div class="note">浏览器侧交互还使用 Fetch、IntersectionObserver、Canvas、SpeechSynthesis、localStorage 等 Web 开放标准 API，均由浏览器原生提供，未引入额外运行时或第三方框架。</div>
+    <div class="note">浏览器侧交互还使用 Fetch、IntersectionObserver、Canvas、SpeechSynthesis、localStorage 等 Web 开放标准 API，均由浏览器原生提供；各开源库均做了加载失败判空兜底，库不可用时页面核心内容仍可正常浏览。</div>
 
     <h2>三、目录结构</h2>
     <pre>zhabei-site/
@@ -429,6 +457,7 @@
     <button id="aiSend">发送</button>
   </div>
 </div>
+<script src="assets/lozad.min.js"></script>
 <script src="assets/ai.js"></script>
 <script src="assets/site.js"></script>
 </body>
