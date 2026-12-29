@@ -48,7 +48,8 @@
       var u = A.getUser() || {};
       var meta = u.user_metadata || {};
       $('pfName').textContent = nick;
-      $('pfUser').textContent = meta.username ? '用户名：' + meta.username : '';
+      var account = u.email ? '邮箱：' + u.email : (meta.username || meta.user_name || meta.name ? '账号：' + (meta.username || meta.user_name || meta.name) : '');
+      $('pfUser').textContent = account;
       var avKey = A.getAvatar() || '';
       var av = $('pfAvatar');
       if (av) {
@@ -104,14 +105,17 @@
     if (tabLogin2) tabLogin2.addEventListener('click', function () { show('login'); });
     if (tabSignup2) tabSignup2.addEventListener('click', function () { show('signup'); });
 
+    var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
     // 登录
     $('btnLogin').addEventListener('click', async function () {
-      var name = $('lgUser').value.trim(), pwd = $('lgPwd').value;
-      if (!name || !pwd) { msg('请填写用户名和密码'); return; }
+      var mail = $('lgEmail').value.trim(), pwd = $('lgPwd').value;
+      if (!EMAIL_RE.test(mail)) { msg('请填写正确的邮箱'); return; }
+      if (!pwd) { msg('请填写密码'); return; }
       var btn = $('btnLogin'); btn.disabled = true;
       msg('登录中…');
       try {
-        var r = await A.signIn(name, pwd);
+        var r = await A.signIn(mail, pwd);
         if (!r.ok) { msg(r.error || '登录失败'); return; }
         await A.syncFavorites(localFavs());
         msg(''); render();
@@ -119,17 +123,52 @@
       finally { btn.disabled = false; }
     });
 
+    // GitHub 第三方 OAuth 登录/注册（跳转 GitHub 授权页，回跳后自动建立会话）
+    async function githubAuth(btn) {
+      if (!A.signInWithOAuth) return;
+      if (btn) btn.disabled = true;
+      try {
+        var r = await A.signInWithOAuth('github');
+        if (!r.ok) {
+          if (btn) btn.disabled = false;
+          msg(r.error || 'GitHub 登录失败，请稍后重试');
+        }
+        // 成功后浏览器跳转，无需前端处理会话
+      } catch (e) {
+        if (btn) btn.disabled = false;
+        msg('网络或服务暂时不可用，请检查网络后重试');
+      }
+    }
+    var ghLogin = $('btnGithubLogin'), ghSignup = $('btnGithubSignup');
+    if (ghLogin) ghLogin.addEventListener('click', function () { githubAuth(ghLogin); });
+    if (ghSignup) ghSignup.addEventListener('click', function () { githubAuth(ghSignup); });
+
     // 注册
+    var btnResend = $('btnResend');
+    function showResend(email) {
+      if (!btnResend) return;
+      btnResend.style.display = '';
+      btnResend.onclick = async function () {
+        btnResend.disabled = true;
+        msg('发送中…', $('authMsg2'));
+        var rr = await A.resendConfirm(email);
+        btnResend.disabled = false;
+        msg(rr.ok ? '确认邮件已重新发送，请查收邮箱' : (rr.error || '重发失败'), $('authMsg2'));
+      };
+    }
+    function hideResend() { if (btnResend) btnResend.style.display = 'none'; }
+
     $('btnSignup').addEventListener('click', async function () {
-      var name = $('sgUser').value.trim(), nick = $('sgNick').value.trim(), pwd = $('sgPwd').value;
-      if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) { msg('用户名需为 3–20 位字母、数字或下划线', $('authMsg2')); return; }
+      var mail = $('sgEmail').value.trim(), nick = $('sgNick').value.trim(), pwd = $('sgPwd').value;
+      if (!EMAIL_RE.test(mail)) { msg('请填写正确的邮箱', $('authMsg2')); return; }
       if (pwd.length < 6) { msg('密码至少 6 位', $('authMsg2')); return; }
+      hideResend();
       var btn = $('btnSignup'); btn.disabled = true;
       msg('注册中…', $('authMsg2'));
       try {
-        var r = await A.signUp(name, pwd, nick);
+        var r = await A.signUp(mail, pwd, nick);
         if (!r.ok) { msg(r.error || '注册失败', $('authMsg2')); return; }
-        if (r.pendingConfirm) { msg('注册成功，请按提示完成邮箱确认后再登录', $('authMsg2')); return; }
+        if (r.pendingConfirm) { msg('注册成功，确认邮件已发送到 ' + mail + '，请在邮箱内完成确认后再登录。', $('authMsg2')); showResend(mail); return; }
         await A.syncFavorites(localFavs());
         msg('', $('authMsg2')); render();
       } catch (e) { msg('网络或服务暂时不可用，请检查网络后重试', $('authMsg2')); }

@@ -29,7 +29,17 @@ window.ZB_AUTH_CONFIG = {
 ```
 
 - 两个值留空时，站点自动回退未登录 / 本机模式，不发起任何后端请求。
-- 填入后刷新页面，头部出现「登录 / 注册」入口；注册使用**用户名 + 密码 + 可选昵称**，用户名在前端映射为伪邮箱 `<用户名>@zb.local`，密码由 Supabase 哈希存储。
+- 填入后刷新页面，头部出现「登录 / 注册」入口；注册使用**邮箱 + 密码 + 可选昵称**，邮箱即 Supabase Auth 登录账号，密码由 Supabase 哈希存储。
+
+## 三之一、启用 GitHub 第三方登录（可选）
+
+1. 在 GitHub 账号 **Settings → Developer settings → OAuth Apps → New OAuth App** 创建应用：
+   - **Homepage URL**：本站首页地址；
+   - **Authorization callback URL**：Supabase 回调地址，形如 `https://<project-ref>.supabase.co/auth/v1/callback`（在 Supabase GitHub provider 弹窗内可复制）。
+   - 创建后记录 **Client ID**，并生成一次 **Client Secret**（Secret 只显示一次，妥善保管）。
+2. 进入 Supabase **Authentication → Sign In / Providers → GitHub**：打开开关，填入 Client ID / Client Secret，保存。
+3. 前端登录 / 注册面板已内置「使用 GitHub 登录」按钮；OAuth 回跳后由 Supabase 建立会话，触发器按 GitHub 公开昵称 / 账号名补齐本站资料。
+4. 全程不在前端写入任何 Client Secret；Secret 仅保存在 Supabase 后台。
 
 ## 四、启用后需做的核对
 
@@ -40,6 +50,6 @@ window.ZB_AUTH_CONFIG = {
 ## 合规口径
 
 - 账号体系为**可选**：不注册、不登录也可完整浏览村情内容。
-- 仅采集用户名、昵称、头像选择（内置 emoji）与本站收藏；不采集手机号、身份证号、住址等敏感信息；头像为站点内置图案，不上传、不收集用户图片。
+- 仅采集邮箱、昵称、头像选择（内置 emoji）与本站收藏；不采集手机号、身份证号、住址等敏感信息；头像为站点内置图案，不上传、不收集用户图片。GitHub 登录仅读取公开昵称与公开头像标识，不读取私有仓库信息。
 - 账号资料与收藏存储于 Supabase 托管数据库；前端不保存明文密码。
 - 用户可在个人中心自主注销：注销后删除云端收藏与本站资料并清除账号记录；删除动作由 schema.sql 中的 `delete_own_account()` 安全函数限定为仅删除本人，前端不接触服务端密钥。该函数随 schema.sql 在 SQL Editor 执行一次即可。

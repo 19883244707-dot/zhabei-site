@@ -2,9 +2,8 @@
 -- 闸北村公益站 · Supabase 后端结构与权限策略（PostgreSQL）
 -- 在 Supabase 控制台 → SQL Editor 中执行一次即可。
 -- 说明：
---   · 本站前端以“用户名 + 密码”作为登录标识；Supabase Auth 原生以邮箱为账号，
---     前端将用户名映射为伪邮箱 <用户名>@zb.local，密码由 Supabase 哈希存储，
---     前端不接触明文密码，也不保存任何服务端密钥。
+--   · 本站前端以“邮箱 + 密码”作为登录标识；Supabase Auth 原生以邮箱为账号，
+--     昵称仅作展示，密码由 Supabase 哈希存储，前端不接触明文密码，也不保存任何服务端密钥。
 --   · 所有表开启行级安全（RLS），用户只能读写自己的资料与收藏。
 -- =====================================================================
 
@@ -59,16 +58,27 @@ drop policy if exists "favorites_delete_self" on public.favorites;
 create policy "favorites_delete_self" on public.favorites
   for delete using (auth.uid() = user_id);
 
--- 6) 新用户注册后自动写入一条空资料（用户名由前端在注册时补齐）
+-- 6) 新用户注册后自动写入一条空资料（昵称/账号名由前端在注册时补齐）
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
 security definer set search_path = public
 as $$
 begin
+  -- 邮箱账号回传 username/nickname；GitHub 等 OAuth 首次登录回传 user_name(login)/name，据此兜底。
+  -- 账号名仍为空时用 gh-<用户 ID 前缀> 占位，避免唯一约束冲突。
   insert into public.profiles (id, username, nickname)
-  values (new.id, coalesce(new.raw_user_meta_data->>'username', ''),
-                  coalesce(new.raw_user_meta_data->>'nickname', ''))
+  values (
+    new.id,
+    coalesce(nullif(new.raw_user_meta_data->>'username',''),
+             nullif(new.raw_user_meta_data->>'user_name',''),
+             nullif(new.raw_user_meta_data->>'screen_name',''),
+             nullif(new.raw_user_meta_data->>'name',''),
+             'gh-' || substr(new.id::text, 1, 8)),
+    coalesce(nullif(new.raw_user_meta_data->>'nickname',''),
+             nullif(new.raw_user_meta_data->>'name',''),
+             nullif(new.raw_user_meta_data->>'user_name',''), '')
+  )
   on conflict (id) do nothing;
   return new;
 end;

@@ -3,8 +3,8 @@
  * 约定：
  *   · 未在 auth.config.js 填写 supabaseUrl / supabaseAnonKey 时，本模块静默退出，
  *     站点回退“未登录 / 本机偏好”模式，不发起任何后端请求。
- *   · 登录标识为用户名；Supabase Auth 以邮箱为原生账号，前端将用户名映射为伪邮箱
- *     <用户名>@zb.local；密码由 Supabase 哈希存储，前端不保存明文密码。
+ *   · 登录标识为用户填写的真实邮箱；Supabase Auth 以邮箱为原生账号，昵称仅作展示。
+ *     密码由 Supabase 哈希存储，前端不保存明文密码。
  *   · 数据访问由后端 RLS 策略保护（见 supabase/schema.sql）。
  */
 (function () {
@@ -36,8 +36,17 @@
   var ready = false;
   var readyCbs = [];
 
-  function pseudoEmail(username) {
-    return String(username || '').trim().toLowerCase() + '@zb.local';
+  function normalizeEmail(email) {
+    return String(email || '').trim().toLowerCase();
+  }
+
+  function redirectUrl() {
+    try {
+      var dir = location.pathname.replace(/[^/]*$/, '');
+      return location.origin + dir + 'login.html';
+    } catch (e) {
+      return '';
+    }
   }
 
   function loadScript(src) {
@@ -82,15 +91,17 @@
 
   var NET_ERR = '网络或服务暂时不可用，请检查网络后重试';
 
-  // 注册：用户名 + 密码 + 昵称
-  async function signUp(username, password, nickname) {
+  // 注册：邮箱 + 密码 + 昵称（可选）
+  async function signUp(email, password, nickname) {
     if (!client) return { ok: false, error: '账号服务初始化中，请稍后重试' };
+    var mail = normalizeEmail(email);
+    if (!mail) return { ok: false, error: '请填写邮箱' };
     try {
-      var meta = { username: String(username || '').trim(), nickname: String(nickname || '').trim() };
+      var meta = { username: mail.split('@')[0], nickname: String(nickname || '').trim() };
       var { data, error } = await client.auth.signUp({
-        email: pseudoEmail(username),
+        email: mail,
         password: password,
-        options: { data: meta }
+        options: { data: meta, emailRedirectTo: redirectUrl() }
       });
       if (error) return { ok: false, error: error.message };
       // 若后台开启了邮箱确认，data.session 可能为空，需提示用户
@@ -104,18 +115,51 @@
     }
   }
 
-  // 登录：用户名 + 密码
-  async function signIn(username, password) {
+  // 重发确认邮件（注册后未完成邮箱确认时使用）
+  async function resendConfirm(email) {
     if (!client) return { ok: false, error: '账号服务初始化中，请稍后重试' };
+    var mail = normalizeEmail(email);
+    if (!mail) return { ok: false, error: '请填写邮箱' };
+    try {
+      var { error } = await client.auth.resend({ type: 'signup', email: mail, options: { emailRedirectTo: redirectUrl() } });
+      if (error) return { ok: false, error: error.message };
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: NET_ERR };
+    }
+  }
+
+  // 登录：邮箱 + 密码
+  async function signIn(email, password) {
+    if (!client) return { ok: false, error: '账号服务初始化中，请稍后重试' };
+    var mail = normalizeEmail(email);
+    if (!mail) return { ok: false, error: '请填写邮箱' };
     try {
       var { data, error } = await client.auth.signInWithPassword({
-        email: pseudoEmail(username),
+        email: mail,
         password: password
       });
       if (error) return { ok: false, error: error.message };
       user = (data && data.user) || null;
       await upsertProfile();
       await loadProfile();
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: NET_ERR };
+    }
+  }
+
+  // 第三方 OAuth 登录（GitHub）：跳转第三方授权页，授权后回本站由回调建立会话。
+  // 本方法返回后浏览器即跳转，无需在前端等待会话；回跳后 onAuthStateChange 会补齐资料。
+  async function signInWithOAuth(provider) {
+    if (!client) return { ok: false, error: '账号服务初始化中，请稍后重试' };
+    var p = String(provider || 'github');
+    try {
+      var { error } = await client.auth.signInWithOAuth({
+        provider: p,
+        options: { redirectTo: redirectUrl() }
+      });
+      if (error) return { ok: false, error: error.message };
       return { ok: true };
     } catch (e) {
       return { ok: false, error: NET_ERR };
@@ -129,14 +173,24 @@
     return { ok: true };
   }
 
+  // 兼容第三方 OAuth（如 GitHub）回传的元数据字段：
+  // 邮箱账号用 username/nickname；GitHub 首次登录回传 user_name(login)/name，据此兜底。
+  function profileMeta() {
+    var meta = user.user_metadata || {};
+    return {
+      username: String(meta.username || meta.user_name || meta.screen_name || meta.name || '').trim(),
+      nickname: String(meta.nickname || meta.name || meta.user_name || '').trim()
+    };
+  }
+
   async function upsertProfile() {
     if (!client || !user) return;
     try {
-      var meta = user.user_metadata || {};
+      var pm = profileMeta();
       await client.from('profiles').upsert({
         id: user.id,
-        username: String(meta.username || '').trim(),
-        nickname: String(meta.nickname || '').trim()
+        username: pm.username,
+        nickname: pm.nickname
       }, { onConflict: 'id' });
     } catch (e) {}
   }
@@ -246,7 +300,9 @@
       return (user.user_metadata || {}).avatar || '';
     },
     signUp: signUp,
+    resendConfirm: resendConfirm,
     signIn: signIn,
+    signInWithOAuth: signInWithOAuth,
     signOut: signOut,
     updateNickname: updateNickname,
     updateAvatar: updateAvatar,
