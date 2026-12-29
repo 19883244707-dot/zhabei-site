@@ -25,9 +25,12 @@
       signUp: function () { return Promise.resolve({ ok: false, error: '账号服务未配置' }); },
       signIn: function () { return Promise.resolve({ ok: false, error: '账号服务未配置' }); },
       signInWithMagicLink: function () { return Promise.resolve({ ok: false, error: '账号服务未配置' }); },
+      resetPassword: function () { return Promise.resolve({ ok: false, error: '账号服务未配置' }); },
       updatePassword: function () { return Promise.resolve({ ok: false, error: '账号服务未配置' }); },
       signOut: function () { return Promise.resolve({ ok: true }); },
       syncFavorites: function (local) { return Promise.resolve(local || []); },
+      isRecovery: function () { return false; },
+      onRecovery: function (cb) {},
       onReady: function (cb) { if (typeof cb === 'function') cb(); }
     };
     return;
@@ -37,6 +40,8 @@
   var user = null;
   var ready = false;
   var readyCbs = [];
+  var recovery = false;
+  var recoveryCbs = [];
 
   function normalizeEmail(email) {
     return String(email || '').trim().toLowerCase();
@@ -68,6 +73,13 @@
     readyCbs = [];
   }
 
+  function notifyRecovery() {
+    if (recovery && user) {
+      recoveryCbs.forEach(function (cb) { try { cb(user); } catch (e) {} });
+      recoveryCbs = [];
+    }
+  }
+
   function init() {
     var boot = window.supabase ? Promise.resolve(window.supabase) : loadScript('assets/supabase.min.js?v=226').then(function () {
       if (!window.supabase) throw new Error('sdk_missing');
@@ -78,17 +90,20 @@
         client = window.supabase.createClient(BASE_URL, ANON_KEY, {
           auth: { experimental: { passkey: true } }
         });
-        client.auth.onAuthStateChange(function (_ev, session) {
+        client.auth.onAuthStateChange(function (ev, session) {
           user = (session && session.user) || null;
-          loadProfile().then(notify);
+          recovery = (ev === 'PASSWORD_RECOVERY') || (/type=recovery/i.test(location.hash || ''));
+          loadProfile().then(function () { notify(); notifyRecovery(); });
         });
         return client.auth.getSession();
       })
       .then(async function (res) {
         user = (res && res.data && res.data.session && res.data.session.user) || null;
+        recovery = /type=recovery/i.test(location.hash || '');
         await loadProfile();
         ready = true;
         notify();
+        notifyRecovery();
       })
       .catch(function () { ready = true; notify(); });
   }
@@ -166,6 +181,20 @@
       });
       if (error) return { ok: false, error: error.message };
       return { ok: true, pending: true };
+    } catch (e) {
+      return { ok: false, error: NET_ERR };
+    }
+  }
+
+  // 找回密码：向邮箱发送重置邮件；用户点邮件链接回跳后由会话进入「设置新密码」流程。
+  async function resetPassword(email) {
+    if (!client) return { ok: false, error: '账号服务初始化中，请稍后重试' };
+    var mail = normalizeEmail(email);
+    if (!mail) return { ok: false, error: '请填写邮箱' };
+    try {
+      var { error } = await client.auth.resetPasswordForEmail(mail, { redirectTo: redirectUrl() });
+      if (error) return { ok: false, error: error.message };
+      return { ok: true };
     } catch (e) {
       return { ok: false, error: NET_ERR };
     }
@@ -398,6 +427,7 @@
     resendConfirm: resendConfirm,
     signIn: signIn,
     signInWithMagicLink: signInWithMagicLink,
+    resetPassword: resetPassword,
     signInWithOAuth: signInWithOAuth,
     passkeySupported: webAuthnSupported,
     registerPasskey: registerPasskey,
@@ -410,6 +440,11 @@
     updatePassword: updatePassword,
     deleteAccount: deleteAccount,
     syncFavorites: syncFavorites,
+    isRecovery: function () { return !!recovery && !!user; },
+    onRecovery: function (cb) {
+      if (typeof cb !== 'function') return;
+      if (recovery && user) cb(user); else recoveryCbs.push(cb);
+    },
     onReady: function (cb) {
       if (ready) { if (typeof cb === 'function') cb(user); }
       else readyCbs.push(cb);

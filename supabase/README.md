@@ -30,6 +30,7 @@ window.ZB_AUTH_CONFIG = {
 
 - 两个值留空时，站点自动回退未登录 / 本机模式，不发起任何后端请求。
 - 填入后刷新页面，头部出现「登录 / 注册」入口；注册使用**邮箱 + 密码 + 可选昵称**，邮箱即 Supabase Auth 登录账号，密码由 Supabase 哈希存储。登录页另提供**邮件链接免密登录**（Email OTP / Magic Link）：在 Providers 的 Email 面板保持「Enable magic links and email OTP」开启，输入邮箱后向该邮箱发送一次性登录链接，点链接即登录、无需密码。
+- **找回密码**：登录页「忘记密码？」调用 `resetPasswordForEmail(email, { redirectTo })`，由托管服务向该邮箱发送重置链接；用户点链接回跳本站后，SDK 以 `type=recovery` 会话自动建立，前端识别后进入「设置新密码」视图，提交后在会话内 `updateUser({ password })` 更新密码，成功后退出并返回登录。重置链接与 Magic Link 共用同一邮件通道，无需额外 SMTP 配置；Redirect URLs 需覆盖本站登录页地址。
 
 ## 三之一、启用 GitHub 第三方登录（可选）
 

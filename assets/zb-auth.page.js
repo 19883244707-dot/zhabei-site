@@ -27,11 +27,20 @@
       $('paneLogin').style.display = pane === 'login' ? '' : 'none';
       $('paneSignup').style.display = pane === 'signup' ? '' : 'none';
       $('paneProfile').style.display = pane === 'profile' ? '' : 'none';
+      var fg = $('paneForgot');
+      if (fg) fg.style.display = pane === 'forgot' ? '' : 'none';
       [['tabLogin', pane === 'login'], ['tabSignup', pane === 'signup'],
        ['tabLogin2', pane === 'login'], ['tabSignup2', pane === 'signup']].forEach(function (p) {
         var b = $(p[0]);
         if (b) b.classList.toggle('active', p[1]);
       });
+    }
+
+    // 找回密码：邮件链接回跳进入设置新密码段；否则停留在发送邮件段
+    function showForgotStep(step) {
+      var send = $('fgStepSend'), set = $('fgStepSet');
+      if (send) send.style.display = step === 'send' ? '' : 'none';
+      if (set) set.style.display = step === 'set' ? '' : 'none';
     }
 
     function renderFavs() {
@@ -147,6 +156,10 @@
     var goSignup = $('goSignup'), goLogin = $('goLogin');
     if (goSignup) goSignup.addEventListener('click', function () { show('signup'); });
     if (goLogin) goLogin.addEventListener('click', function () { show('login'); });
+    var goForgot = $('goForgot'), goLoginFromForgot = $('goLoginFromForgot'), goLoginFromSet = $('goLoginFromSet');
+    if (goForgot) goForgot.addEventListener('click', function () { showForgotStep('send'); show('forgot'); });
+    if (goLoginFromForgot) goLoginFromForgot.addEventListener('click', function () { show('login'); });
+    if (goLoginFromSet) goLoginFromSet.addEventListener('click', function () { show('login'); });
     var tabLogin = $('tabLogin'), tabSignup = $('tabSignup'), tabLogin2 = $('tabLogin2'), tabSignup2 = $('tabSignup2');
     if (tabLogin) tabLogin.addEventListener('click', function () { show('login'); });
     if (tabSignup) tabSignup.addEventListener('click', function () { show('signup'); });
@@ -183,6 +196,37 @@
         if (!r.ok) { msg(r.error || '发送失败，请稍后重试'); btnMagic.disabled = false; return; }
         msg('登录链接已发送到 ' + mail + '，请在邮箱中点击链接完成登录（无需密码）。');
       } catch (e) { msg('网络或服务暂时不可用，请检查网络后重试'); btnMagic.disabled = false; }
+    });
+
+    // 找回密码：发送重置邮件
+    var btnSendReset = $('btnSendReset');
+    if (btnSendReset) btnSendReset.addEventListener('click', async function () {
+      var mail = $('fgEmail').value.trim();
+      if (!EMAIL_RE.test(mail)) { msg('请填写正确的邮箱', $('authMsg3')); return; }
+      btnSendReset.disabled = true;
+      msg('正在发送重置邮件…', $('authMsg3'));
+      try {
+        var r = await A.resetPassword(mail);
+        if (!r.ok) { msg(r.error || '发送失败，请稍后重试', $('authMsg3')); btnSendReset.disabled = false; return; }
+        msg('重置邮件已发送到 ' + mail + '，请在邮箱中点击链接设置新密码（链接有时效）。', $('authMsg3'));
+      } catch (e) { msg('网络或服务暂时不可用，请检查网络后重试', $('authMsg3')); btnSendReset.disabled = false; }
+    });
+
+    // 找回密码：邮件链接回跳后设置新密码（recovery 会话内）
+    var btnSetNewPwd = $('btnSetNewPwd');
+    if (btnSetNewPwd) btnSetNewPwd.addEventListener('click', async function () {
+      var p1 = $('fgPwdNew').value, p2 = $('fgPwd2').value, tip = $('fgPwdMsg');
+      if (p1.length < 6) { tip.textContent = '新密码至少 6 位'; return; }
+      if (p1 !== p2) { tip.textContent = '两次输入的密码不一致'; return; }
+      btnSetNewPwd.disabled = true;
+      tip.textContent = '设置中…';
+      try {
+        var r = await A.updatePassword(p1);
+        if (!r.ok) { tip.textContent = r.error || '更新失败'; btnSetNewPwd.disabled = false; return; }
+        tip.textContent = '新密码已设置，请使用新密码登录。';
+        try { await A.signOut(); } catch (e) {}
+        show('login');
+      } catch (e) { tip.textContent = '网络或服务暂时不可用，请检查网络后重试'; btnSetNewPwd.disabled = false; }
     });
 
     // GitHub 第三方 OAuth 登录/注册（跳转 GitHub 授权页，回跳后自动建立会话）
@@ -312,6 +356,7 @@
 
     // 登录态变化后刷新徽章与收藏
     A.onReady(function () {
+      if (A.isRecovery && A.isRecovery()) { showForgotStep('set'); show('forgot'); return; }
       if (A.isLoggedIn) {
         A.syncFavorites(localFavs()).then(function (merged) {
           try { localStorage.setItem('zb_favorites', JSON.stringify(merged)); } catch (e) {}
@@ -321,6 +366,9 @@
         render();
       }
     });
+
+    // 重置邮件链接回跳：会话以 recovery 类型建立时，直接进入设置新密码段
+    A.onRecovery(function () { showForgotStep('set'); show('forgot'); });
   }
 
   if (document.readyState === 'loading') {

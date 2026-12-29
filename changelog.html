@@ -142,6 +142,13 @@
 
   <article class="doc">
     <div class="log-item">
+      <div class="log-head"><span class="log-ver">v2.37 · 找回密码</span><span class="log-date">2026-12-29</span></div>
+      <ul>
+        <li>登录页新增「忘记密码？」：填写注册邮箱后由托管服务向该邮箱发送重置链接，点击链接回跳后自动进入设置新密码视图，两次输入一致且不少于 6 位即可更新；成功后退出并返回登录页，用新密码登录。</li>
+        <li>重置链接与邮件免密登录共用同一邮件通道，不新增手机号、身份证等采集；密码仍由托管服务哈希存储，前端不保存明文；隐私说明与接入文档同步更新，未改动站点品牌、主体名称与其他页面内容。</li>
+      </ul>
+    </div>
+    <div class="log-item">
       <div class="log-head"><span class="log-ver">v2.36 · 个人中心修改密码</span><span class="log-date">2026-12-29</span></div>
       <ul>
         <li>个人中心新增修改密码：输入新密码并确认后更新；GitHub、通行密钥或邮件链接登录的账号也可在此设置一个密码，用于邮箱密码登录。</li>
@@ -498,7 +505,7 @@
 <script src="assets/ai.js"></script>
 <script src="assets/supabase.min.js?v=229"></script>
 <script src="assets/zb-auth.config.js?v=229"></script>
-<script src="assets/zb-auth.js?v=232"></script>
+<script src="assets/zb-auth.js?v=233"></script>
 <script src="assets/site.js"></script>
 <script src="assets/zb-auth.ui.js?v=229"></script>
 </body>
