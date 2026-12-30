@@ -219,6 +219,14 @@
     }
   }
 
+  // 好运发统一账号登录（Supabase Custom OAuth2 Provider）。
+  // 与 GitHub 走同一 OAuth 通道：跳转授权 → 回本站 → SDK 自动交换会话。
+  async function signInWithSSO() {
+    var p = cfg.ssoProvider || '';
+    if (!p) return { ok: false, error: '统一账号登录暂未开放' };
+    return signInWithOAuth(p);
+  }
+
   // 通行密钥（WebAuthn）能力探测
   function webAuthnSupported() {
     return !!(window && navigator && navigator.credentials && window.PublicKeyCredential);
@@ -455,6 +463,8 @@
     signInWithMagicLink: signInWithMagicLink,
     resetPassword: resetPassword,
     signInWithOAuth: signInWithOAuth,
+    signInWithSSO: signInWithSSO,
+    ssoProvider: cfg.ssoProvider || '',
     passkeySupported: webAuthnSupported,
     registerPasskey: registerPasskey,
     signInWithPasskey: signInWithPasskey,

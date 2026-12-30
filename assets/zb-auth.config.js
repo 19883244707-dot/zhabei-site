@@ -7,5 +7,8 @@
  */
 window.ZB_AUTH_CONFIG = {
   supabaseUrl: 'https://omoayvmxzokqyjufovlj.supabase.co',
-  supabaseAnonKey: 'sb_publishable_cAE8j1b5b0LhSvCh55thjA_Y3m_5WwD'
+  supabaseAnonKey: 'sb_publishable_cAE8j1b5b0LhSvCh55thjA_Y3m_5WwD',
+  // 好运发统一账号（Supabase Custom OAuth2 Provider）。标识须与 Supabase 后台
+  // Auth Providers → Custom Providers 里创建的 identifier 完全一致。
+  ssoProvider: 'custom:haoyunfa'
 };

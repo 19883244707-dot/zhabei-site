@@ -270,6 +270,26 @@
     if (ghLogin) ghLogin.addEventListener('click', function () { githubAuth(ghLogin); });
     if (ghSignup) ghSignup.addEventListener('click', function () { githubAuth(ghSignup); });
 
+    // 好运发统一账号登录/注册（走 Supabase Custom OAuth2 通道，回跳后自动建立会话）
+    async function hyfAuth(btn) {
+      if (!A.signInWithSSO) return;
+      if (btn) btn.disabled = true;
+      try {
+        var r = await A.signInWithSSO();
+        if (!r.ok) {
+          if (btn) btn.disabled = false;
+          msg(r.error || '好运发账号登录失败，请稍后重试');
+        }
+        // 成功后浏览器跳转，无需前端处理会话
+      } catch (e) {
+        if (btn) btn.disabled = false;
+        msg('网络或服务暂时不可用，请检查网络后重试');
+      }
+    }
+    var hyfLogin = $('btnHyfLogin'), hyfSignup = $('btnHyfSignup');
+    if (hyfLogin) hyfLogin.addEventListener('click', function () { hyfAuth(hyfLogin); });
+    if (hyfSignup) hyfSignup.addEventListener('click', function () { hyfAuth(hyfSignup); });
+
     // 通行密钥登录：本地唤起 WebAuthn 验证，成功后建立会话
     async function passkeyLogin() {
       var btn = $('btnPasskeyLogin');

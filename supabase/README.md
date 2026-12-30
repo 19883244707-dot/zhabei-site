@@ -52,6 +52,33 @@ window.ZB_AUTH_CONFIG = {
 3. 前提：页面须运行在 HTTPS 或 localhost 安全上下文；通行密钥与 RP ID 绑定，后续更换域名会导致已存密钥失效，需重新添加。
 4. 生物特征与私钥仅保存在用户本人设备，本站与托管服务只存校验公钥与设备标识，不采集生物特征原图。
 
+## 三之三、启用好运发统一账号登录（Supabase Custom OAuth2，可选）
+
+原理：复用 Supabase 原生 Custom OAuth2 Provider，不另建中转后端。前端点「好运发账号」→ 跳好运发统一认证 → 回 Supabase `/auth/v1/callback` → 再回本站 login.html，SDK 自动用授权码换会话、按外部身份建号；Client Secret 只存在 Supabase 后台，不进前端包。
+
+**1. 好运发侧（OA 后台「单点登录应用」）注册本站客户端**
+- 管理员登录 OA，打开 `/hyf_ext/sso.php`（单点登录应用面板），新建应用：
+  - 应用名称：闸北村公益站
+  - 回调地址 redirect_uri：`https://omoayvmxzokqyjufovlj.supabase.co/auth/v1/callback`（必须与 Supabase 回调地址完全一致）
+  - 授权范围 scope：`basic profile`
+- 创建后记录该应用的 **Client ID** 与 **Client Secret**。
+
+**2. Supabase 侧创建 Custom Provider**
+- Authentication → Sign In / Providers → Custom Providers → **New Provider** → **Manual configuration**：
+  - Provider Identifier：`custom:haoyunfa`（须与前端 `zb-auth.config.js` 的 `ssoProvider` 一致）
+  - Display Name：好运发统一账号
+  - Authorization URL：`https://oa.haoyunfagroup.de5.net/sso/authorize.php`
+  - Token URL：`https://oa.haoyunfagroup.de5.net/sso/token.php`
+  - UserInfo URL：`https://oa.haoyunfagroup.de5.net/sso/userinfo.php`
+  - Client ID / Client Secret：上一步拿到的值
+  - Scopes：`basic profile`
+  - 打开 **Allow users without email**（外部身份可能不返回邮箱）
+- 保存并启用。
+
+**3. 前端**：登录 / 注册面板已内置「好运发账号」按钮，点击走 `signInWithOAuth('custom:haoyunfa')`，回跳自动建立会话；标识集中在 `assets/zb-auth.config.js` 的 `ssoProvider`。
+
+> 核对要点：若外部 userinfo 未返回标准 `sub`/`email`/`name`，需在 Supabase 日志里观察映射结果，必要时让认证中心 userinfo 补齐这些字段；Confirm email 开启时，带邮箱的新用户会走邮件确认，无邮箱账号依赖「Allow users without email」放行。
+
 ## 四、启用后需做的核对
 
 - 真实注册、登录、退出、收藏上云 / 拉取合并逐项自测通过后，再随站点整站发布。
