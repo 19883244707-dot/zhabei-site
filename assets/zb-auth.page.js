@@ -278,7 +278,7 @@
         var r = await A.signInWithSSO();
         if (!r.ok) {
           if (btn) btn.disabled = false;
-          msg(r.error || '好运发账号登录失败，请稍后重试');
+          msg(r.error || '好运发集团单点登录失败，请稍后重试');
         }
         // 成功后浏览器跳转，无需前端处理会话
       } catch (e) {

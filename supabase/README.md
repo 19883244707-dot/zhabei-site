@@ -54,7 +54,7 @@ window.ZB_AUTH_CONFIG = {
 
 ## 三之三、启用好运发统一账号登录（Supabase Custom OAuth2，可选）
 
-原理：复用 Supabase 原生 Custom OAuth2 Provider，不另建中转后端。前端点「好运发账号」→ 跳好运发统一认证 → 回 Supabase `/auth/v1/callback` → 再回本站 login.html，SDK 自动用授权码换会话、按外部身份建号；Client Secret 只存在 Supabase 后台，不进前端包。
+原理：复用 Supabase 原生 Custom OAuth2 Provider，不另建中转后端。前端点「好运发集团单点登录」→ 跳好运发统一认证 → 回 Supabase `/auth/v1/callback` → 再回本站 login.html，SDK 自动用授权码换会话、按外部身份建号；Client Secret 只存在 Supabase 后台，不进前端包。
 
 **1. 好运发侧（OA 后台「单点登录应用」）注册本站客户端**
 - 管理员登录 OA，打开 `/hyf_ext/sso.php`（单点登录应用面板），新建应用：
@@ -75,7 +75,7 @@ window.ZB_AUTH_CONFIG = {
   - 打开 **Allow users without email**（外部身份可能不返回邮箱）
 - 保存并启用。
 
-**3. 前端**：登录 / 注册面板已内置「好运发账号」按钮，点击走 `signInWithOAuth('custom:haoyunfa')`，回跳自动建立会话；标识集中在 `assets/zb-auth.config.js` 的 `ssoProvider`。
+**3. 前端**：登录 / 注册面板已内置「好运发集团单点登录」按钮，点击走 `signInWithOAuth('custom:haoyunfa')`，回跳自动建立会话；标识集中在 `assets/zb-auth.config.js` 的 `ssoProvider`。
 
 > 核对要点：若外部 userinfo 未返回标准 `sub`/`email`/`name`，需在 Supabase 日志里观察映射结果，必要时让认证中心 userinfo 补齐这些字段；Confirm email 开启时，带邮箱的新用户会走邮件确认，无邮箱账号依赖「Allow users without email」放行。
 
